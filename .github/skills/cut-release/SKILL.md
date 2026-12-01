@@ -29,11 +29,12 @@ Patch releases are committed on a detached HEAD at the `develop` tip and are not
 git switch --detach origin/develop
 ```
 
-Edit three files:
+Edit these files:
 
 - `version.json` - set `"version"` to the v17 version, e.g. `7.0.4`.
 - `version-v18.txt` - set it to the v18 version, e.g. `8.0.4`.
 - `README.md` - update both install lines under "Umbraco 17 and 18 (.NET 10)" with the new versions and floors, e.g. `- Umbraco 17.8.2 through 17.x: \`dotnet add package Articulate --version 7.0.4\``.
+- `umbraco-marketplace-readme.md` - if the Umbraco floors changed, update "Minimum requirements". This file is packed into the NuGet package as its README, so it has to be right in the release commit.
 
 Optionally check the computed versions with `nbgv get-version -v SemVer2` (expect `7.0.4` with no `-g<sha>` suffix once tagged), then:
 
@@ -73,4 +74,4 @@ Tell Shannon the run link and draft release link. Shannon approves the `nuget` (
 
 ## 6. Follow up on develop
 
-The release commit isn't on `develop`, so open a PR against `develop` titled like `docs: update README install versions to 7.0.4 and 8.0.4` with the same README install lines. If the Umbraco floors changed, also update "Minimum requirements" in `umbraco-marketplace-readme.md`.
+The release commit isn't on `develop`, so open a PR against `develop` titled like `docs: update README install versions to 7.0.4 and 8.0.4` with the same `README.md` and `umbraco-marketplace-readme.md` changes.
