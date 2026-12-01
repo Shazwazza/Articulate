@@ -5,7 +5,7 @@ Articulate is an Umbraco blog engine. One codebase builds two NuGet package lane
 ## Guardrails
 
 - Branch from and open PRs against `develop`. `main` is stale; don't target or push it. Use conventional commit titles, e.g. `fix(routing): ...`, `chore(deps): ...`.
-- Never push tags, publish packages, approve deployments or publish GitHub releases unless Shannon asks. Releases follow the `release` skill.
+- Never push tags, publish packages, approve deployments or publish GitHub releases unless Shannon asks. Releases follow the `cut-release` skill.
 - Every change must work in both lanes. Lane-specific C# uses `#if UMBRACO_18_OR_GREATER`; MSBuild uses `$(ArticulatePackageLane)`. Build and test both lanes.
 - Back Office client source lives in `src/Articulate.Web/Client/common/`. CI fails if files are added under `Client/v17/src` or `Client/v18/src`.
 - Packable projects use NuGet lock files and CI restores in locked mode. After any package, project reference or `Directory.Packages.props` change, run `build --update-locks` and commit all four `packages.v1*.lock.json` files.

@@ -91,7 +91,7 @@ The lanes produce separate NuGet packages because their Umbraco extension points
 
 ## Updating branches
 
-Both lanes are built from `develop`, and pull requests target it. There are no long-lived per-lane branches at the moment. Releases are tagged from `develop`; see the [release skill](.github/skills/release/SKILL.md) for the steps.
+Both lanes are built from `develop`, and pull requests target it. There are no long-lived per-lane branches at the moment. Releases are tagged from `develop`; see the [release skill](.github/skills/cut-release/SKILL.md) for the steps.
 
 If an independent LTS or STS patch branch is needed, apply version and lock-file changes separately for each lane. `build/promote.cs` cherry-picks compatible commits into an isolated candidate and validates it. It does not adapt lane-specific versions or update the target branch. See [promotion utility](build/promote-help.md).
 
