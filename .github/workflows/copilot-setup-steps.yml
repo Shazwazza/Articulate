@@ -1,9 +1,13 @@
 name: "Copilot Setup Steps"
 
-# This workflow configures the environment for GitHub Copilot Agent with gh-aw MCP server
+# Prepares the Copilot cloud agent's environment: the gh-aw CLI for the MCP server in .github/mcp.json,
+# plus the .NET, Node, pnpm and nbgv toolchain that build/build.cs needs. Only the default branch's copy is used.
 on:
   workflow_dispatch:
   push:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+  pull_request:
     paths:
       - .github/workflows/copilot-setup-steps.yml
 
@@ -11,6 +15,7 @@ jobs:
   # The job MUST be called 'copilot-setup-steps' to be recognized by GitHub Copilot Agent
   copilot-setup-steps:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     # Set minimal permissions for setup steps
     # Copilot Agent receives its own token with appropriate permissions
@@ -19,8 +24,46 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Nerdbank.GitVersioning needs full history to compute package versions.
+          fetch-depth: 0
+
       - name: Install gh-aw extension
         uses: github/gh-aw-actions/setup-cli@46d564922b082d0db93244972e8005ea6904ee5f # v0.76.1
         with:
           version: v0.76.1
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: "**/packages.*.lock.json"
+
+      - name: Install nbgv
+        run: |
+          dotnet tool install -g nbgv
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+        with:
+          package_json_file: src/Articulate.Web/Client/package.json
+          run_install: false
+
+      - name: Setup NodeJS
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: "src/Articulate.Web/Client/.node-version"
+          cache: "pnpm"
+          cache-dependency-path: "src/Articulate.Web/Client/pnpm-lock.yaml"
+
+      - name: Install client dependencies
+        working-directory: src/Articulate.Web/Client
+        run: pnpm install --frozen-lockfile
+
+      - name: Restore NuGet packages for both lanes
+        run: |
+          dotnet restore src/Articulate.sln -p:ArticulatePackageLane=v17 --locked-mode
+          dotnet restore src/Articulate.sln -p:ArticulatePackageLane=v18 --locked-mode
