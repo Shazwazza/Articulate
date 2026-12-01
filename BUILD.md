@@ -84,18 +84,18 @@ Repository defaults in `.actrc` provide the runner image, parallel lane jobs, cl
 
 | Lane  | Package line     | Umbraco support | Target framework | Output folder       |
 |-------|------------------|-----------------|------------------|---------------------|
-| `v17` | Articulate 7.0.x | Umbraco 17.8.2–17.x | `net10.0` | `build/Release/v17` |
-| `v18` | Articulate 8.0.x | Umbraco 18.3.2–18.x   | `net10.0` | `build/Release/v18` |
+| `v17` | Articulate 7.x | Umbraco 17.8.2 through 17.x | `net10.0` | `build/Release/v17` |
+| `v18` | Articulate 8.x | Umbraco 18.3.2 through 18.x | `net10.0` | `build/Release/v18` |
 
 The lanes produce separate NuGet packages because their Umbraco extension points are not binary-compatible.
 
 ## Updating branches
 
-`pr/v18-build` is the dual-lane PR branch. Merge or fast-forward source changes into it normally.
+Both lanes are built from `develop`, and pull requests target it. There are no long-lived per-lane branches at the moment. Releases are tagged from `develop`; see the [release skill](.github/skills/cut-release/SKILL.md) for the steps.
 
-`pr/v17-lts` and `pr/v18-sts` are independent package branches. Apply version and lock-file changes separately for each lane. `build/promote.cs` cherry-picks compatible commits into an isolated candidate and validates it. It does not adapt lane-specific versions or update the target branch. See [promotion utility](build/promote-help.md).
+If an independent LTS or STS patch branch is needed, apply version and lock-file changes separately for each lane. `build/promote.cs` cherry-picks compatible commits into an isolated candidate and validates it. It does not adapt lane-specific versions or update the target branch. See [promotion utility](build/promote-help.md).
 
-`version.json` defines the Articulate 7.0 version through NBGV. `version-v18.txt` defines the Articulate 8.0 base version. The build runner appends NBGV commit metadata when present: a v18 base of `8.0.0` produces `8.0.0.gabcdef`. Change the text file to advance the v18 release; callers normally use these version sources.
+`version.json` defines the Articulate 7.x version through NBGV. `version-v18.txt` defines the Articulate 8.x base version. The build runner appends NBGV commit metadata when present: a v18 base of `8.0.0` produces `8.0.0.gabcdef`. Change the text file to advance the v18 release; callers normally use these version sources. `develop` carries `-alpha` versions; release commits set the final versions.
 
 Vite writes each lane's Back Office bundle and `umbraco-package.json` to `src/Articulate.Web/obj/<lane>/ClientAssets/`, served under `/App_Plugins/Articulate/`. The client rebuilds when its inputs, build mode or package version change.
 

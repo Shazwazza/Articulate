@@ -15,8 +15,8 @@ Choose the package line that matches your Umbraco installation.
 
 ### Umbraco 17 and 18 (.NET 10)
 
-- Umbraco 17.7.1 through 17.x: `dotnet add package Articulate --version 7.0.2`
-- Umbraco 18.2.1 through 18.x: `dotnet add package Articulate --version 8.0.2`
+- Umbraco 17.7.2 through 17.x: `dotnet add package Articulate --version 7.0.3`
+- Umbraco 18.2.2 through 18.x: `dotnet add package Articulate --version 8.0.3`
 
 ### Umbraco 13 (.NET 8, maintenance)
 
@@ -24,7 +24,7 @@ Articulate 5.x remains available for existing Umbraco 13 sites. Umbraco 13 secur
 
 ### Articulate 6.x (deprecated)
 
-Articulate 6.x supports Umbraco 16.5.1–16.x on .NET 9 and Umbraco 17.4.0–17.x on .NET 10. Articulate 7.0.0 supersedes it from Umbraco 17.7.1; current feature work is on Articulate 7.x and 8.x.
+Articulate 6.x supports Umbraco 16.5.1 through 16.x on .NET 9 and Umbraco 17.4.0 through 17.x on .NET 10. Articulate 7.0.0 supersedes it from Umbraco 17.7.1; current feature work is on Articulate 7.x and 8.x.
 
 ## Features
 
@@ -61,7 +61,7 @@ The [Articulate wiki](https://github.com/Shazwazza/Articulate/wiki) covers:
 
 ## Development
 
-The package includes the backoffice extension and static assets. Local development, source-build, Docker, and CI guidance lives in [DEVELOP.md](DEVELOP.md) and [BUILD.md](BUILD.md).
+The package includes the backoffice extension and static assets. Local development, source-build, Docker, and CI guidance lives in [DEVELOP.md](DEVELOP.md) and [BUILD.md](BUILD.md). See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
 ## Copyright and licence
 
