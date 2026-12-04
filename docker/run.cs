@@ -58,17 +58,8 @@ async Task<int> DockerBuild(Opts o)
 {
     var lane = ConfigureLane(o.Lane());
     await EnsurePackages(lane, o.Flag("clean"));
-    await Run("docker", new[]
-    {
-        "build", "--file", "docker/Dockerfile", "--target", "chiseled", "--tag", o.String("tag", $"articulate-local:{lane}")!,
-        "--build-arg", $"PACKAGE_SOURCE={Env.Get("PACKAGE_SOURCE", $"build/Release/{lane}")}",
-        "--build-arg", $"UMBRACO_CMS_VERSION={Env.Get("UMBRACO_CMS_VERSION")}",
-        "--build-arg", $"SIXLABORS_IMAGESHARP_VERSION={Env.Get("SIXLABORS_IMAGESHARP_VERSION")}",
-        "--build-arg", $"SIXLABORS_IMAGESHARP_WEB_VERSION={Env.Get("SIXLABORS_IMAGESHARP_WEB_VERSION")}",
-        "--build-arg", $"USE_TINYMCE_UMBRACO={Env.Get("USE_TINYMCE_UMBRACO", "false")}",
-        "--build-arg", $"TINYMCE_UMBRACO_PACKAGE_VERSION={Env.Get("TINYMCE_UMBRACO_PACKAGE_VERSION")}",
-        "."
-    }, Env.Repo);
+    if (o.String("tag") is { } tag) Env.SetHostOverride("IMAGE_TAG", tag);
+    await Compose(new[] { "build", "articulate" });
     return 0;
 }
 
@@ -112,7 +103,7 @@ async Task<int> DockerDown(Opts o)
             ? new[] { "down", "--volumes" }
             : new[] { "down" };
     var lanes = string.Equals(o.String("lane"), "all", StringComparison.OrdinalIgnoreCase)
-        ? new[] { "v17", "v18" }
+        ? new[] { "v17", "v18", "v19" }
         : new[] { o.Lane() };
     foreach (var lane in lanes)
     {
@@ -147,22 +138,21 @@ async Task<int> DockerStatus(Opts o)
 async Task<int> DockerTest(Opts o)
 {
     var requested = (o.String("lane", "all") ?? "all").ToLowerInvariant();
-    if (requested is not ("v17" or "v18" or "all"))
-        throw new ArgumentException("--lane must be v17, v18, or all.");
+    if (requested is not ("v17" or "v18" or "v19" or "all"))
+        throw new ArgumentException("--lane must be v17, v18, v19, or all.");
 
     if (o.Flag("reuse-packages") && o.Flag("clean"))
         throw new ArgumentException("--clean cannot be used with --reuse-packages.");
 
-    var lanes = requested == "all" ? new[] { "v17", "v18" } : new[] { requested };
+    var lanes = requested == "all" ? new[] { "v17", "v18", "v19" } : new[] { requested };
     foreach (var lane in lanes)
     {
         if (!o.Flag("reuse-packages")) await EnsurePackages(lane, o.Flag("clean"));
-        var configuration = Env.Get("BUILD_CONFIGURATION", "Release") ?? "Release";
-        var packageDirectory = Path.Combine(Env.Repo, "build", configuration, lane);
         var nonce = Guid.NewGuid().ToString("N");
         var project = $"art_e2e_candidate_{lane}_{nonce}";
         var image = $"articulate-e2e-candidate:{lane}-{nonce}";
         ConfigureCandidate(lane, project, image, null, null);
+        var packageDirectory = Path.Combine(Env.Repo, Env.Get("PACKAGE_SOURCE")!);
         if (await CandidateLeftovers(project, image))
             throw new InvalidOperationException("Candidate project, volume, or image name already exists; refusing to reuse or remove it.");
 
@@ -195,7 +185,7 @@ async Task<int> DockerTest(Opts o)
                 await DockerProd(Opts.Of(("lane", lane)));
                 await Smoke("index-ready");
                 var containerIds = string.Join(',', SplitLines(await Capture("docker", ComposeArgs("ps", "-q"), Env.Repo)));
-                Console.WriteLine($"Candidate receipt: lane={lane} package={Path.GetFileName(package)} sha256={packageHash} image={image} imageId={imageId} project={project} containers={containerIds} url=https://localhost:{httpsPort}/ root=publish-confirm-passed API-prerequisite=Development-bootstrap-persisted indexing-prerequisite=owned-publish-external-index-delete-passed");
+                Console.WriteLine($"Candidate receipt: lane={lane} package={Path.GetFileName(package)} sha256={packageHash} image={image} imageId={imageId} project={project} containers={containerIds} url=https://localhost:{httpsPort}/ root=publish-confirm-passed API-prerequisite=Development-bootstrap-persisted indexing-prerequisite=owned-publish-delete-passed");
                 var e2eCommand = new List<string>
                 {
                     "run", "--file", Path.Combine(Env.Repo, "build", "test.cs"), "--", "e2e", "--lane", lane,
@@ -247,8 +237,8 @@ async Task<int> DockerTest(Opts o)
 void ConfigureCandidate(string lane, string project, string image, int? httpsPort, int? httpPort)
 {
     ConfigureLane(lane);
-    var https = httpsPort?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? (lane == "v18" ? "18444" : "18443");
-    var http = httpPort?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? (lane == "v18" ? "8081" : "8080");
+    var https = httpsPort?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? LanePort(lane, "18443", "18444", "18445");
+    var http = httpPort?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? LanePort(lane, "8080", "8081", "8082");
     foreach (var (key, value) in new Dictionary<string, string>
     {
         ["COMPOSE_PROJECT_NAME"] = project,
@@ -272,7 +262,7 @@ int FindFreePort()
     using var listener = new TcpListener(IPAddress.Loopback, 0);
     listener.Start();
     var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-    listener.Stop(); // shortcut: port can be taken between probe and bind (TOCTOU); acceptable for single-runner CI
+    listener.Stop(); // note: the port can be taken between probe and bind; acceptable for a single runner.
     return port;
 }
 
@@ -316,8 +306,8 @@ async Task<int> DockerCa(Opts o)
 
 string ConfigureLane(string lane)
 {
-    var https = Env.HostValue("CADDY_HTTPS_PORT", lane == "v18" ? "18444" : "18443");
-    var http = Env.HostValue("CADDY_HTTP_PORT", lane == "v18" ? "8081" : "8080");
+    var https = Env.HostValue("CADDY_HTTPS_PORT", LanePort(lane, "18443", "18444", "18445"));
+    var http = Env.HostValue("CADDY_HTTP_PORT", LanePort(lane, "8080", "8081", "8082"));
     var configuration = Env.Get("BUILD_CONFIGURATION")?.Trim();
     if (string.IsNullOrWhiteSpace(configuration)) configuration = "Release";
     foreach (var (key, value) in new Dictionary<string, string>
@@ -327,6 +317,9 @@ string ConfigureLane(string lane)
         ["COMPOSE_VOLUME_PREFIX"] = $"art_{lane}",
         ["IMAGE_TAG"] = $"articulate-local:{lane}",
         ["PACKAGE_SOURCE"] = $"build/{configuration}/{lane}",
+        ["TARGET_FRAMEWORK"] = Env.MsbuildProperty("TargetFramework", lane),
+        ["DOTNET_SDK_IMAGE"] = lane == "v19" ? "mcr.microsoft.com/dotnet/sdk:11.0" : "mcr.microsoft.com/dotnet/sdk:10.0",
+        ["DOTNET_ASPNET_IMAGE"] = lane == "v19" ? "mcr.microsoft.com/dotnet/aspnet:11.0-resolute" : "mcr.microsoft.com/dotnet/aspnet:10.0-noble",
         ["UMBRACO_CMS_VERSION"] = Env.MsbuildProperty("UmbracoCmsPackageVersion", lane),
         ["SIXLABORS_IMAGESHARP_VERSION"] = Env.MsbuildProperty("SixLaborsImageSharpPackageVersion", lane),
         ["SIXLABORS_IMAGESHARP_WEB_VERSION"] = Env.MsbuildProperty("SixLaborsImageSharpWebPackageVersion", lane),
@@ -349,6 +342,8 @@ string ConfigureLane(string lane)
     return lane;
 }
 
+string LanePort(string lane, string v17, string v18, string v19) => lane switch { "v18" => v18, "v19" => v19, _ => v17 };
+
 Task EnsurePackages(string lane, bool clean = false)
 {
     var args = new List<string> { "run", "--file", "build/build.cs", "--", "build", "--lane", lane, "--sample" };
@@ -366,14 +361,15 @@ async Task WaitForPublicSite()
     {
         try
         {
-            using var response = await client.GetAsync(new Uri(new Uri(url), "umbraco/"));
-            if (response.StatusCode is HttpStatusCode.OK or HttpStatusCode.Found) return;
+            // The front end, not /umbraco: a back-office request during the unattended upgrade can fail it on SQLite (Umbraco #24699).
+            using var response = await client.GetAsync(new Uri(url));
+            if ((int)response.StatusCode < 500) return;
         }
         catch (HttpRequestException) { }
         catch (TaskCanceledException) { }
         await Task.Delay(2000);
     }
-    throw new TimeoutException($"Timed out waiting for {url}umbraco/.");
+    throw new TimeoutException($"Timed out waiting for {url} to answer below HTTP 500.");
 }
 
 Task Smoke(string command) => Run(Env.Get("NODE_BIN", "node")!, new[] { Path.Combine(Env.Repo, "docker", "smoke.mjs"), command }, Env.Repo);
@@ -546,7 +542,8 @@ sealed class Opts
     {
         "v17" => "v17",
         "v18" => "v18",
-        var lane => throw new ArgumentException($"--lane must be v17 or v18 (got '{lane}').")
+        "v19" => "v19",
+        var lane => throw new ArgumentException($"--lane must be v17, v18 or v19 (got '{lane}').")
     };
 
     public string? String(string key, string? fallback = null) => _values.TryGetValue(key, out var value) ? value : fallback;
