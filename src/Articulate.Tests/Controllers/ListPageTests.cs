@@ -94,11 +94,11 @@ namespace Articulate.Tests.Controllers
         }
 
         [Test]
-        public void Search_results_use_the_configured_name_and_search_url()
+        public async Task Search_results_use_the_configured_name_and_search_url()
         {
             using ArticulateSearchController sut = CreateSearchController("?term=coffee&p=2");
 
-            ListModel model = GetModel(sut.Search("coffee", null, 2));
+            ListModel model = GetModel(await SearchAsync(sut, "coffee", null, 2));
 
             Assert.Multiple(() =>
             {
@@ -110,15 +110,24 @@ namespace Articulate.Tests.Controllers
         }
 
         [TestCase(null, "/blog/find?term=coffee")]
+#if !UMBRACO_19_OR_GREATER
         [TestCase("PostIndex", "/blog/find?term=coffee&indexName=PostIndex")]
-        public void First_search_page_redirects_to_the_search_url(string? indexName, string expectedUrl)
+#endif
+        public async Task First_search_page_redirects_to_the_search_url(string? indexName, string expectedUrl)
         {
             using ArticulateSearchController sut = CreateSearchController();
 
-            var result = sut.Search("coffee", indexName, 1) as RedirectResult;
+            var result = await SearchAsync(sut, "coffee", indexName, 1) as RedirectResult;
 
             Assert.That(result?.Url, Is.EqualTo(expectedUrl));
         }
+
+        private static Task<IActionResult> SearchAsync(ArticulateSearchController sut, string term, string? indexName, int page) =>
+#if UMBRACO_19_OR_GREATER
+            sut.Search(term, page);
+#else
+            Task.FromResult(sut.Search(term, indexName, page));
+#endif
 
         private static ArticulateSearchController CreateSearchController(string query = "")
         {
@@ -128,11 +137,17 @@ namespace Articulate.Tests.Controllers
             UmbracoStaticServices.Navigation.Setup(x => x.TryGetChildrenKeys(root.Key, out children)).Returns(true);
             UmbracoStaticServices.StatusFilter.Setup(x => x.FilterAvailable(children, It.IsAny<string?>())).Returns([archive]);
 
-            long total = 3;
             Mock<IArticulateSearcher> searcher = new();
+#if UMBRACO_19_OR_GREATER
+            searcher
+                .Setup(x => x.SearchAsync(It.IsAny<string>(), archive.Id, It.IsAny<int>(), It.IsAny<int>()))
+                .ReturnsAsync((Enumerable.Empty<IPublishedContent>(), 3L));
+#else
+            long total = 3;
             searcher
                 .Setup(x => x.Search(It.IsAny<string>(), It.IsAny<string?>(), archive.Id, It.IsAny<int>(), It.IsAny<int>(), out total))
                 .Returns([]);
+#endif
 
             var sut = new ArticulateSearchController(
                 NullLogger<ArticulateSearchController>.Instance,
