@@ -9,21 +9,21 @@
   "scripts": {
     "dev:v17": "pnpm --filter articulate-backoffice-v17 run dev",
     "dev:v18": "pnpm --filter articulate-backoffice-v18 run dev",
-    "build": "pnpm --filter articulate-backoffice-v17 run build && pnpm --filter articulate-backoffice-v18 run build",
-    "build:dev": "pnpm --filter articulate-backoffice-v17 run build:dev && pnpm --filter articulate-backoffice-v18 run build:dev",
-    "check": "pnpm --filter articulate-backoffice-v17 run check && pnpm --filter articulate-backoffice-v18 run check",
-    "lint": "pnpm --filter articulate-backoffice-v17 run lint && pnpm --filter articulate-backoffice-v18 run lint",
-    "lint:fix": "pnpm --filter articulate-backoffice-v17 run lint:fix && pnpm --filter articulate-backoffice-v18 run lint:fix",
+    "dev:v19": "pnpm --filter articulate-backoffice-v19 run dev",
+    "build": "pnpm -r --workspace-concurrency=1 run build",
+    "build:dev": "pnpm -r --workspace-concurrency=1 run build:dev",
+    "check": "pnpm -r --workspace-concurrency=1 run check",
+    "lint": "pnpm -r --workspace-concurrency=1 run lint",
+    "lint:fix": "pnpm -r --workspace-concurrency=1 run lint:fix",
     "generate:api:v17": "pnpm --filter articulate-backoffice-v17 run generate:api",
     "generate:api:v18": "pnpm --filter articulate-backoffice-v18 run generate:api",
-    "test:e2e": "playwright test --config playwright.config.ts"
+    "generate:api:v19": "pnpm --filter articulate-backoffice-v19 run generate:api"
   },
   "devDependencies": {
     "@hey-api/openapi-ts": "^0.99.0",
     "@playwright/test": "^1.63.0",
     "@types/node": "^24",
-    "@umbraco-cms/backoffice": "^17.8.2",
-    "fast-xml-parser": "^5.12.0",
+    "fast-xml-parser": "^5.12.1",
     "vite": "^8.3.8"
   }
 }
