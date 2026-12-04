@@ -9,9 +9,6 @@ using UmbracoMarkdownConverter = Umbraco.Cms.Core.Strings.IMarkdownToHtmlConvert
 
 namespace Articulate.PropertyEditors
 {
-    // Full clone of src/Umbraco.Web.UI.Client/src/packages/markdown-editor
-    // Prevent conflicts if both Markdown Editors on content type
-    // Keep this clone while supported Umbraco versions still expose the legacy Markdown editor shape.
     /// <summary>
     /// Value converter for the Articulate Markdown editor.
     /// </summary>
@@ -25,7 +22,7 @@ namespace Articulate.PropertyEditors
         /// <inheritdoc/>
         public override bool IsConverter(IPublishedPropertyType propertyType)
 
-            // Maps to alias: \Client\src\packages\articulate-markdown-editor\property-editors\markdown-editor\Articulate.MarkdownEditor.ts
+            // The Articulate UI alias (client markdown-editor/manifests.ts) separates these from plain Umbraco Markdown properties on the same data editor.
             => propertyType.EditorUiAlias.Equals(ArticulateConstants.DataType.ArticulateMarkdownEditor) ||
                propertyType.EditorAlias.Equals(ArticulateConstants.DataType.ArticulateMarkdownEditor);
 
