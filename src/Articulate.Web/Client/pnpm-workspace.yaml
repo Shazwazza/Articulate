@@ -1,6 +1,7 @@
 packages:
   - "v17"
   - "v18"
+  - "v19"
 
 minimumReleaseAge: 10080
 minimumReleaseAgeStrict: true
@@ -24,3 +25,5 @@ overrides:
 minimumReleaseAgeExclude:
   - "@umbraco-cms/backoffice@17.8.3"
   - "@umbraco-cms/backoffice@18.3.3"
+  # v19 temp: drop once 19.0.0-rc3 is 7 days old (8 December) or the lane moves to 19.0.0.
+  - "@umbraco-cms/backoffice@19.0.0-rc3"
