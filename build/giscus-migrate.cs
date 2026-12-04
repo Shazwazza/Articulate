@@ -194,7 +194,7 @@ foreach (var post in posts)
     var skipReplies = 0;
     if (found)
     {
-        // shortcut: assumes earlier replies were posted in order and none were deleted, upgrade if edited discussions must resume
+        // note: assumes earlier replies were posted in order and none were deleted, upgrade if edited discussions must resume
         discussionId = prior.Id;
         skipReplies = prior.Replies;
         Console.WriteLine($"    resuming discussion with {skipReplies} replies already posted");
