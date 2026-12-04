@@ -10,6 +10,7 @@
       "@umbraco-cms/backoffice/element-api": ["./node_modules/@umbraco-cms/backoffice/dist-cms/libs/element-api/index"],
       "@umbraco-cms/backoffice/event": ["./node_modules/@umbraco-cms/backoffice/dist-cms/packages/core/event/index"],
       "@umbraco-cms/backoffice/extension-api": ["./node_modules/@umbraco-cms/backoffice/dist-cms/libs/extension-api/index"],
+      "@umbraco-cms/backoffice/extension-registry": ["./node_modules/@umbraco-cms/backoffice/dist-cms/packages/core/extension-registry/index"],
       "@umbraco-cms/backoffice/external/backend-api": ["./node_modules/@umbraco-cms/backoffice/dist-cms/packages/core/backend-api/index"],
       "@umbraco-cms/backoffice/external/lit": ["./node_modules/@umbraco-cms/backoffice/dist-cms/external/lit/index"],
       "@umbraco-cms/backoffice/external/uui": ["./node_modules/@umbraco-cms/backoffice/dist-cms/external/uui/index"],
