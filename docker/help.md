@@ -15,7 +15,7 @@ dotnet run --file docker/run.cs -- help [command]
 | `docker-test`   | Run package, startup, Production-readiness and HTTP E2E checks.       |
 | `docker-ca`     | Export and trust Caddy's local root CA.                             |
 
-Commands default to lane `v17`; `docker-test` defaults to v17 and v18; name `--lane v19` for Umbraco 19 (.NET 11 images).
+Commands default to lane `v17`; `docker-test` defaults to all lanes (v17, v18 and v19, which needs the .NET 11 SDK); name `--lane v19` for Umbraco 19 (.NET 11 images).
 
 ### docker-build
 
