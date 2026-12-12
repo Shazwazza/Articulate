@@ -41,6 +41,10 @@ Articulate 6.x supports Umbraco 16.5.1–16.x on .NET 9 and Umbraco 17.4.0–17.
 
 Articulate provides different authoring clients for different workflows. The Markdown editor is a responsive browser client for quick posts. It uses Umbraco's Back Office OAuth/PKCE sign-in and Management API, so it follows the site's current authentication flow, including 2FA where configured. Open Live Writer is a desktop client that uses the older MetaWeblog XML-RPC protocol and direct username/password validation; it does not use the Back Office OAuth/2FA flow. Keep `Articulate:EnableMetaWeblog` disabled unless an existing desktop workflow needs it.
 
+### Output caching
+
+The RSS feeds and tag pages are output cached only when the site turns on Umbraco's website output cache (`Umbraco:CMS:Website:OutputCache:Enabled`, Umbraco 17.4.0 and later). Articulate does not add output caching on its own. When it is on, tag pages are cached for 60 seconds and RSS feeds for 300 seconds. Publishing does not clear these entries, so new posts can take that long to appear. Preview requests, signed-in users, and sites using Umbraco Basic Auth are never cached.
+
 ## Documentation
 
 The [Articulate wiki](https://github.com/Shazwazza/Articulate/wiki) covers:
