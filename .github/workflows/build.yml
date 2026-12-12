@@ -150,8 +150,6 @@ jobs:
           startsWith(github.base_ref, 'release/')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # v19 temp: a prerelease CMS failure must not block v17/v18 uploads; drop at Umbraco 19 GA.
-    continue-on-error: ${{ matrix.lane == 'v19' }}
     strategy:
       fail-fast: false
       matrix:
@@ -232,8 +230,7 @@ jobs:
     timeout-minutes: 5
     strategy:
       matrix:
-        # v19 temp: never upload prerelease-CMS packages; add v19 here at Umbraco 19 GA.
-        lane: [v17, v18]
+        lane: [v17, v18, v19]
 
     steps:
       - name: Download lane packages
