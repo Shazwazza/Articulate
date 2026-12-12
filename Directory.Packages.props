@@ -10,6 +10,9 @@
 		<UmbracoCodePackageVersion Condition="'$(ArticulatePackageLane)' == 'v17'">2.4.0</UmbracoCodePackageVersion>
 		<UmbracoCodePackageVersion Condition="'$(ArticulatePackageLane)' == 'v18'">3.0.0-beta</UmbracoCodePackageVersion>
 		<SystemServiceModelSyndicationPackageVersion>[10.0.10,11.0.0)</SystemServiceModelSyndicationPackageVersion>
+		<!-- Security floor for transitive deps (OpenIddict via IdentityModel, Umbraco) pending upstream bumps:
+		     GHSA-jhxf-6qff-p2jg, GHSA-fq9x-gv3c-8fxr, GHSA-47j5-f64q-w7xc. -->
+		<MicrosoftDotNetSecurityFloorPackageVersion>[10.0.16,11.0.0)</MicrosoftDotNetSecurityFloorPackageVersion>
 		<SixLaborsImageSharpPackageVersion>3.2.1</SixLaborsImageSharpPackageVersion>
 		<SixLaborsImageSharpWebPackageVersion>3.3.0</SixLaborsImageSharpWebPackageVersion>
 		<MarkdigPackageVersion Condition="'$(ArticulatePackageLane)' == 'v17'">[1.1.3,2.0.0)</MarkdigPackageVersion>
@@ -30,6 +33,8 @@
         <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.9.0" Condition="'$(ArticulatePackageLane)' == 'v18'" />
 	    <PackageVersion Include="Microsoft.ICU.ICU4C.Runtime" Version="72.1.0.3" />
 		<PackageVersion Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNetTestSdkPackageVersion)" />
+		<PackageVersion Include="Microsoft.Bcl.Cryptography" Version="$(MicrosoftDotNetSecurityFloorPackageVersion)" />
+		<PackageVersion Include="Microsoft.Extensions.Identity.Core" Version="$(MicrosoftDotNetSecurityFloorPackageVersion)" />
 		<PackageVersion Include="Moq" Version="4.20.72" />
 		<PackageVersion Include="NUnit" Version="3.14.0" />
 		<PackageVersion Include="NUnit3TestAdapter" Version="4.6.0" />
