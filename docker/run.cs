@@ -484,7 +484,7 @@ static class Env
 
     static string FindRepo()
     {
-        for (var directory = new DirectoryInfo(Directory.GetCurrentDirectory()); directory is not null; directory = directory.Parent)
+        for (var directory = new DirectoryInfo(AppContext.GetData("EntryPointFileDirectoryPath") as string ?? Directory.GetCurrentDirectory()); directory is not null; directory = directory.Parent)
             if (File.Exists(Path.Combine(directory.FullName, "global.json")) &&
                 Directory.Exists(Path.Combine(directory.FullName, "docker")))
                 return directory.FullName;

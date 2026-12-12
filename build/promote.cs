@@ -327,7 +327,7 @@ static class Env
 
     static string FindRepo()
     {
-        for (var d = new DirectoryInfo(Directory.GetCurrentDirectory()); d is not null; d = d.Parent)
+        for (var d = new DirectoryInfo(AppContext.GetData("EntryPointFileDirectoryPath") as string ?? Directory.GetCurrentDirectory()); d is not null; d = d.Parent)
             if (File.Exists(Path.Combine(d.FullName, "global.json")) && Directory.Exists(Path.Combine(d.FullName, "src", "Articulate.Web")))
                 return d.FullName;
         throw new InvalidOperationException("Run from the Articulate repository.");
