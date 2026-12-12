@@ -18,7 +18,7 @@ Publication and confirmation use `ARTICULATE_TEST_SITE_CLIENT_SECRET`. The runne
 |-------|------------------------|------------------------------------|---------------------------|
 | `v17` | `articulate-local:v17` | `https://localhost:18443/umbraco/` | `http://localhost:8080/` |
 | `v18` | `articulate-local:v18` | `https://localhost:18444/umbraco/` | `http://localhost:8081/` |
-| `v19` (Umbraco 19 prerelease, .NET 11 images) | `articulate-local:v19` | `https://localhost:18445/umbraco/` | `http://localhost:8082/` |
+| `v19` (Umbraco 19, .NET 11 images) | `articulate-local:v19` | `https://localhost:18445/umbraco/` | `http://localhost:8082/` |
 
 The runner uses host ports 18443/18444/18445 for HTTPS and 8080/8081/8082 for HTTP. Override either with `CADDY_HTTPS_PORT` / `CADDY_HTTP_PORT` when a port is already in use. Running `docker compose up` without the runner still requires the package-version variables in `docker/docker-compose.yml` and uses Compose's default ports (18443 HTTPS / 8080 HTTP). Prefer the per-lane runner for package values and port isolation.
 

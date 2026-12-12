@@ -31,7 +31,7 @@ Every lane builds, runs unit tests and inspects packages. Each build job uploads
 
 Fresh-site HTTP E2E is off by default for routine CI. Enable it for every lane with the **Run fresh-site HTTP E2E** manual input, the `e2e` PR label or the repository variable `E2E=true`. Runs on `release/**` branches, PRs targeting those branches and `v*` tags always run E2E.
 
-A separate publish job uploads the final v17 and v18 `Articulate-<version>` artefacts after every build passes and E2E passes or was not selected. A build or E2E failure in any lane blocks final uploads. v19 targets an Umbraco 19 prerelease, so until Umbraco 19 GA it has no upload job and its E2E failures are reported without blocking the other lanes. Cancelled workflows do not publish.
+A separate publish job uploads the final v17, v18 and v19 `Articulate-<version>` artefacts after every build passes and E2E passes or was not selected. A build or E2E failure in any lane blocks final uploads. Cancelled workflows do not publish.
 
 Every push build (merges to `develop`, `main` or `release/**`, and `v*` tags) offers a push to the [MyGet feed](https://www.myget.org/F/shazwazza/api/v3/index.json). After the publish job succeeds, the `myget` job waits for approval in the protected `myget` environment; approve it from the run's **Review deployments** prompt or leave it to expire. For other branches, select **Push Articulate packages to the MyGet feed** in **Run workflow**; that also needs approval. The job pushes the uploaded `Articulate` packages and symbols from the final `Articulate-<version>` artefacts. The sample theme is not pushed. Existing versions are skipped. A newer `develop` merge cancels an older run that is still waiting for approval. This requires the `MYGET_API_KEY` secret.
 
@@ -63,7 +63,7 @@ Repository defaults in `.actrc` provide the runner image, parallel lane jobs, cl
 
 ## Package lanes
 
-`v17` ships Articulate 7 for Umbraco 17, `v18` ships Articulate 8 for Umbraco 18, and `v19` ships the Articulate 9 prerelease for the Umbraco 19 prerelease on `net11.0` (the others target `net10.0`). Umbraco floors are in `Directory.Packages.props`. The lanes produce separate NuGet packages because their Umbraco extension points are not binary-compatible.
+`v17` ships Articulate 7 for Umbraco 17, `v18` ships Articulate 8 for Umbraco 18, and `v19` ships Articulate 9 for Umbraco 19 on `net11.0` (the others target `net10.0`). Umbraco floors are in `Directory.Packages.props`. The lanes produce separate NuGet packages because their Umbraco extension points are not binary-compatible.
 
 ## Updating branches
 
