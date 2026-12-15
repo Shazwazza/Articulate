@@ -22,9 +22,6 @@ namespace Articulate.Routing
         IPublishedContentTypeCache publishedContentTypeCache,
         IDocumentCacheService documentCacheService,
         IActionDescriptorCollectionProvider actionDescriptors,
-#if UMBRACO_18_OR_GREATER
-        IDocumentUrlService documentUrlService,
-#endif
         IOptions<ArticulateOptions> articulateOptions)
     {
         public IReadOnlyList<(string Template, ArticulateRouteRoots Roots)> BuildRouteTable()
@@ -60,11 +57,7 @@ namespace Articulate.Routing
 
                 foreach (IPublishedContent root in rootsAtPath)
                 {
-#if UMBRACO_18_OR_GREATER
-                    ArticulateRouteValidator.ValidateConfiguredRouteSegments(root, documentUrlService);
-#else
                     ArticulateRouteValidator.ValidateConfiguredRouteSegments(root);
-#endif
                     List<Domain> rootDomains = ArticulateRouteValidator.DomainsForContent(root, domains);
                     foreach ((Type controller, string method, string template) in RouteMappings(rootsAtPath.Key, root))
                     {

@@ -225,6 +225,8 @@ namespace Articulate.Tests.Routing
                 .AddSingleton(new System.Diagnostics.DiagnosticListener("test"))
                 .AddSingleton(umbracoContextAccessor.Object)
                 .AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider())
+                .AddSingleton(Mock.Of<IDocumentUrlService>())
+                .AddSingleton(Mock.Of<Umbraco.Cms.Web.Website.Routing.IControllerActionSearcher>())
                 .AddSingleton<MatcherPolicy, ArticulateEndpointSelectorPolicy>()
                 .BuildServiceProvider();
 
@@ -564,9 +566,6 @@ namespace Articulate.Tests.Routing
                 Mock.Of<IPublishedContentTypeCache>(x => x.Get(PublishedItemType.Content, ArticulateConstants.ContentType.Articulate) == articulateType),
                 documentCacheService.Object,
                 Mock.Of<IActionDescriptorCollectionProvider>(x => x.ActionDescriptors == new ActionDescriptorCollection(actions, 1)),
-#if UMBRACO_18_OR_GREATER
-                Mock.Of<IDocumentUrlService>(),
-#endif
                 Microsoft.Extensions.Options.Options.Create(new ArticulateOptions { EnableMetaWeblog = enableMetaWeblog }));
         }
 

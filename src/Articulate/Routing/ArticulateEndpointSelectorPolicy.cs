@@ -5,19 +5,25 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Routing.Matching;
 using Umbraco.Cms.Core;
 using Umbraco.Cms.Core.Routing;
+using Umbraco.Cms.Core.Services;
 using Umbraco.Cms.Core.Web;
+using Umbraco.Cms.Web.Common.Controllers;
 using Umbraco.Cms.Web.Common.Security;
+using Umbraco.Cms.Web.Website.Routing;
 using Umbraco.Extensions;
 
 namespace Articulate.Routing
 {
     /// <summary>
     /// Keeps an Articulate endpoint only when a root serves the request's domain, and drops Umbraco's catch-all
-    /// only when a matching Articulate endpoint also accepts the request method (leaving surface form submissions to Umbraco).
+    /// only when a matching Articulate endpoint also accepts the request method (leaving surface form submissions,
+    /// and URLs where Umbraco has a page, to Umbraco).
     /// </summary>
     internal sealed class ArticulateEndpointSelectorPolicy(
         IUmbracoContextAccessor umbracoContextAccessor,
-        IDataProtectionProvider dataProtectionProvider)
+        IDataProtectionProvider dataProtectionProvider,
+        IDocumentUrlService documentUrlService,
+        IControllerActionSearcher controllerActionSearcher)
         : MatcherPolicy, IEndpointSelectorPolicy
     {
         // Before ASP.NET resolves dynamic routes (int.MinValue + 100), so the catch-all never runs when Articulate serves.
@@ -31,10 +37,16 @@ namespace Articulate.Routing
             int catchAllIndex = IndexOfUmbracoCatchAll(candidates);
 
             // note: surface form posts on Articulate pages get Umbraco's 404 request as CurrentPage, so CurrentUmbracoPage() fails; redirects work.
-            bool isSurfaceFormSubmission = catchAllIndex >= 0 && IsSurfaceFormSubmission(httpContext.Request);
-            IUmbracoContext? umbracoContext = !isSurfaceFormSubmission && umbracoContextAccessor.TryGetUmbracoContext(out IUmbracoContext? current)
-                ? current
-                : null;
+            IUmbracoContext? umbracoContext = null;
+            if (umbracoContextAccessor.TryGetUmbracoContext(out IUmbracoContext? current))
+            {
+                bool handledByUmbraco = catchAllIndex >= 0 &&
+                    (IsSurfaceFormSubmission(httpContext.Request) || UmbracoHasPage(httpContext, current));
+                if (!handledByUmbraco)
+                {
+                    umbracoContext = current;
+                }
+            }
             Domain? currentDomain = umbracoContext is not null ? ArticulateRouteRoots.SelectCurrentDomain(umbracoContext) : null;
             bool served = false;
 
@@ -79,6 +91,13 @@ namespace Articulate.Routing
         private static bool AcceptsMethod(Endpoint endpoint, string method) =>
             endpoint.Metadata.GetMetadata<IHttpMethodMetadata>() is not { HttpMethods.Count: > 0 } metadata ||
             metadata.HttpMethods.Any(x => HttpMethods.Equals(x, method));
+
+        // Umbraco 404s a page with neither a template nor its own controller, so Articulate keeps that URL.
+        // note: a page reached only by URL alias or a custom content finder isn't found here, so Articulate wins there.
+        private bool UmbracoHasPage(HttpContext httpContext, IUmbracoContext umbracoContext) =>
+            documentUrlService.GetDocumentKeyByUri(umbracoContext.CleanedUmbracoUrl, umbracoContext.InPreviewMode) is { } key &&
+            umbracoContext.Content?.GetById(umbracoContext.InPreviewMode, key) is { } page &&
+            (page.TemplateId > 0 || controllerActionSearcher.Find<IRenderController>(httpContext, page.ContentType.Alias, null) is not null);
 
         // Validated as Umbraco's transformer does: it routes an invalid token as content, which 404s an Articulate URL.
         private bool IsSurfaceFormSubmission(HttpRequest request) =>

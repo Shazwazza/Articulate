@@ -3,9 +3,6 @@ using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Models.PublishedContent;
 using Umbraco.Cms.Core.Routing;
 using Umbraco.Cms.Core.Strings;
-#if UMBRACO_18_OR_GREATER
-using Umbraco.Cms.Core.Services;
-#endif
 
 namespace Articulate.Routing
 {
@@ -28,36 +25,10 @@ namespace Articulate.Routing
             return [.. domains.Where(domain => nodePaths.Contains(domain.ContentId))];
         }
 
-        internal static void ValidateConfiguredRouteSegments(
-            IPublishedContent articulateRootNode,
-#if UMBRACO_18_OR_GREATER
-            IDocumentUrlService documentUrlService,
-#endif
-            IEnumerable<IPublishedContent>? children = null)
+        // Child pages aren't checked: ArticulateEndpointSelectorPolicy lets a page win at its own URL.
+        internal static void ValidateConfiguredRouteSegments(IPublishedContent articulateRootNode)
         {
             var configuredSegments = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-
-            IEnumerable<IPublishedContent> configuredChildren = children ?? articulateRootNode.Children();
-            foreach (IPublishedContent child in configuredChildren)
-            {
-#if UMBRACO_18_OR_GREATER
-                var childRouteSegment = ArticulateRouteSegmentHelper.NormalizeOrNull(documentUrlService.GetUrlSegment(child.Key, string.Empty, false));
-#else
-                var childRouteSegment = ArticulateRouteSegmentHelper.NormalizeOrNull(child.UrlSegment);
-#endif
-                if (childRouteSegment is not null)
-                {
-                    string childDescription = $"child content '{child.Name}'";
-                    if (configuredSegments.TryGetValue(childRouteSegment, out string? existingRouteSource))
-                    {
-                        throw new InvalidOperationException(
-                            $"Articulate root '{articulateRootNode.Name}' (id: {articulateRootNode.Id}) uses the same route segment " +
-                            $"'{childRouteSegment}' for both '{existingRouteSource}' and '{childDescription}'.");
-                    }
-
-                    configuredSegments[childRouteSegment] = childDescription;
-                }
-            }
 
             foreach (string propertyAlias in _configuredRouteAliases)
             {
