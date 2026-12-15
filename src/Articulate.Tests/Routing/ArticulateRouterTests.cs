@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
+using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Routing.Matching;
 using Microsoft.AspNetCore.Routing.Patterns;
@@ -203,51 +204,25 @@ namespace Articulate.Tests.Routing
         [TestCase("/blog/categories/news", "ArticulateTagsController.Categories")]
         public async Task Tags_and_categories_routes_win_over_umbracos_catch_all(string path, string expectedAction)
         {
-            ArticulateEndpointDataSource dataSource = CreateDataSource(
-                [CreateRoot(100, "/blog/", ("tagsUrlName", "tags"), ("categoriesUrlName", "categories"))],
-                new ArticulateRouteRefreshState(NullLogger<ArticulateRouteRefreshState>.Instance));
-            IUmbracoContext? umbracoContext = Mock.Of<IUmbracoContext>(x =>
-                x.CleanedUmbracoUrl == new Uri($"https://example.test{path}") &&
-                x.Domains == Mock.Of<IDomainCache>(d => d.GetAll(false) == Array.Empty<Domain>()));
-            Mock<IUmbracoContextAccessor> umbracoContextAccessor = new();
-            umbracoContextAccessor.Setup(x => x.TryGetUmbracoContext(out umbracoContext)).Returns(true);
+            Endpoint? endpoint = await SelectEndpointAsync(
+                CreateRoot(100, "/blog/", ("tagsUrlName", "tags"), ("categoriesUrlName", "categories")),
+                HttpMethods.Get,
+                path);
 
-            RouteEndpoint umbracoCatchAll = new(
-                _ => Task.CompletedTask,
-                RoutePatternFactory.Parse(Constants.Web.Routing.DynamicRoutePattern),
-                order: 11,
-                new EndpointMetadataCollection(Mock.Of<IDynamicEndpointMetadata>(x => x.IsDynamic)),
-                Constants.Web.Routing.DynamicRoutePattern);
-
-            using ServiceProvider services = new ServiceCollection()
-                .AddLogging()
-                .AddRouting()
-                .AddSingleton(new System.Diagnostics.DiagnosticListener("test"))
-                .AddSingleton(umbracoContextAccessor.Object)
-                .AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider())
-                .AddSingleton(Mock.Of<IDocumentUrlService>())
-                .AddSingleton(Mock.Of<Umbraco.Cms.Web.Website.Routing.IControllerActionSearcher>())
-                .AddSingleton<MatcherPolicy, ArticulateEndpointSelectorPolicy>()
-                .BuildServiceProvider();
-
-            var app = new ApplicationBuilder(services);
-            _ = app.UseRouting();
-            _ = app.Use((HttpContext _, RequestDelegate _) => Task.CompletedTask);
-            _ = app.UseEndpoints(endpoints =>
-            {
-                endpoints.DataSources.Add(new DefaultEndpointDataSource(umbracoCatchAll));
-                endpoints.DataSources.Add(dataSource);
-            });
-
-            DefaultHttpContext httpContext = new() { RequestServices = services };
-            httpContext.Request.Method = HttpMethods.Get;
-            httpContext.Request.Path = path;
-
-            await app.Build()(httpContext);
-
-            ArticulateRouteRoots? roots = httpContext.GetEndpoint()?.Metadata.GetMetadata<ArticulateRouteRoots>();
+            ArticulateRouteRoots? roots = endpoint?.Metadata.GetMetadata<ArticulateRouteRoots>();
             Assert.That(roots, Is.Not.Null);
             Assert.That(ActionName(roots!), Is.EqualTo(expectedAction));
+        }
+
+        [TestCase("GET", true)]
+        [TestCase("POST", false)]
+        public async Task A_method_the_action_rejects_falls_back_to_umbracos_catch_all(string method, bool articulateServes)
+        {
+            Endpoint? endpoint = await SelectEndpointAsync(CreateRoot(100, "/blog/"), method, "/blog/a-new");
+
+            Assert.That(
+                endpoint?.DisplayName,
+                articulateServes ? Does.StartWith("articulate:MarkdownEditor.NewPost") : Is.EqualTo(Constants.Web.Routing.DynamicRoutePattern));
         }
 
         [Test]
@@ -487,6 +462,52 @@ namespace Articulate.Tests.Routing
             Assert.DoesNotThrow(time.FireLatest);
         }
 
+        // Runs a request through ASP.NET's routing with the generated endpoints, the selector policy and Umbraco's catch-all.
+        private async Task<Endpoint?> SelectEndpointAsync(IPublishedContent root, string method, string path)
+        {
+            ArticulateEndpointDataSource dataSource = CreateDataSource([root], new ArticulateRouteRefreshState(NullLogger<ArticulateRouteRefreshState>.Instance));
+            IUmbracoContext? umbracoContext = Mock.Of<IUmbracoContext>(x =>
+                x.CleanedUmbracoUrl == new Uri($"https://example.test{path}") &&
+                x.Domains == Mock.Of<IDomainCache>(d => d.GetAll(false) == Array.Empty<Domain>()));
+            Mock<IUmbracoContextAccessor> umbracoContextAccessor = new();
+            umbracoContextAccessor.Setup(x => x.TryGetUmbracoContext(out umbracoContext)).Returns(true);
+
+            RouteEndpoint umbracoCatchAll = new(
+                _ => Task.CompletedTask,
+                RoutePatternFactory.Parse(Constants.Web.Routing.DynamicRoutePattern),
+                order: 11,
+                new EndpointMetadataCollection(Mock.Of<IDynamicEndpointMetadata>(x => x.IsDynamic)),
+                Constants.Web.Routing.DynamicRoutePattern);
+
+            using ServiceProvider services = new ServiceCollection()
+                .AddLogging()
+                .AddRouting()
+                .AddSingleton(new System.Diagnostics.DiagnosticListener("test"))
+                .AddSingleton(umbracoContextAccessor.Object)
+                .AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider())
+                .AddSingleton(Mock.Of<IDocumentUrlService>())
+                .AddSingleton(Mock.Of<Umbraco.Cms.Web.Website.Routing.IControllerActionSearcher>())
+                .AddSingleton<MatcherPolicy, ArticulateEndpointSelectorPolicy>()
+                .BuildServiceProvider();
+
+            var app = new ApplicationBuilder(services);
+            _ = app.UseRouting();
+            _ = app.Use((HttpContext _, RequestDelegate _) => Task.CompletedTask);
+            _ = app.UseEndpoints(endpoints =>
+            {
+                endpoints.DataSources.Add(new DefaultEndpointDataSource(umbracoCatchAll));
+                endpoints.DataSources.Add(dataSource);
+            });
+
+            DefaultHttpContext httpContext = new() { RequestServices = services };
+            httpContext.Request.Method = method;
+            httpContext.Request.Path = path;
+
+            await app.Build()(httpContext);
+
+            return httpContext.GetEndpoint();
+        }
+
         private static RoutableDocumentFilter DocumentFilter(EndpointDataSource endpoints) =>
             new(
                 Microsoft.Extensions.Options.Options.Create(new GlobalSettings { ReservedPaths = string.Empty, ReservedUrls = string.Empty }),
@@ -554,7 +575,7 @@ namespace Articulate.Tests.Routing
                         MethodInfo = method,
                         ControllerName = controller.Name[..^"Controller".Length],
                         ActionName = method.Name,
-                        EndpointMetadata = [.. controller.GetCustomAttributes(inherit: true), .. method.GetCustomAttributes(inherit: true)],
+                        EndpointMetadata = [.. controller.GetCustomAttributes(inherit: true), .. method.GetCustomAttributes(inherit: true), .. MethodMetadata(method)],
                     }))
             ];
 
@@ -568,6 +589,10 @@ namespace Articulate.Tests.Routing
                 Mock.Of<IActionDescriptorCollectionProvider>(x => x.ActionDescriptors == new ActionDescriptorCollection(actions, 1)),
                 Microsoft.Extensions.Options.Options.Create(new ArticulateOptions { EnableMetaWeblog = enableMetaWeblog }));
         }
+
+        // MVC adds this from [HttpGet]/[HttpPost]; the attributes alone don't restrict an endpoint's methods.
+        private static IEnumerable<object> MethodMetadata(MethodInfo action) =>
+            action.GetCustomAttributes(inherit: true).OfType<IActionHttpMethodProvider>().Select(x => new HttpMethodMetadata(x.HttpMethods));
 
         private IPublishedContent CreateRoot(int id, string url, params (string Alias, string Value)[] values)
         {
