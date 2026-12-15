@@ -13,16 +13,8 @@ namespace Articulate.Routing
     {
         private static readonly string[] _configuredRouteAliases = ["searchUrlName", "categoriesUrlName", "tagsUrlName"];
 
-        private static readonly HashSet<string> _reservedRouteSegments = new(StringComparer.OrdinalIgnoreCase)
-        {
-            "a-new",
-            "author",
-            "metaweblog",
-            "opensearch",
-            "rss",
-            "rsd",
-            "wlwmanifest"
-        };
+        // Roots' domains are only compared with each other, so any base resolves relative names consistently.
+        private static readonly Uri _domainComparisonBaseUri = new("https://localhost/");
 
         internal static List<Domain> DomainsForContent(IPublishedContent content, IReadOnlyList<Domain> domains)
         {
@@ -122,66 +114,34 @@ namespace Articulate.Routing
         internal static void ValidateRootPathMappings(
             string rootNodePath,
             IReadOnlyList<IPublishedContent> articulateRoots,
-            IReadOnlyList<Domain> domains,
-            Uri currentUri)
-        {
-            var rootsWithDomains = articulateRoots
-                .Select(root => (Root: root, Domains: DomainsForContent(root, domains)))
-                .ToList();
-
-            for (var i = 0; i < rootsWithDomains.Count; i++)
-            {
-                for (var j = i + 1; j < rootsWithDomains.Count; j++)
-                {
-                    (IPublishedContent leftRoot, List<Domain> leftDomains) = rootsWithDomains[i];
-                    (IPublishedContent rightRoot, List<Domain> rightDomains) = rootsWithDomains[j];
-
-                    List<string> overlappingDomains =
-                    [
-                        .. leftDomains
-                            .Where(leftDomain => rightDomains.Any(rightDomain => ArticulateDomainMatcher.Matches(leftDomain, rightDomain, currentUri)))
-                            .Select(leftDomain => leftDomain.Name)
-                            .Distinct(StringComparer.OrdinalIgnoreCase)
-                    ];
-
-                    if ((leftDomains.Count != 0 || rightDomains.Count != 0) && overlappingDomains.Count <= 0)
-                    {
-                        continue;
-                    }
-
-                    var overlapDescription = overlappingDomains.Count > 0
-                        ? $"overlapping domains: {string.Join(", ", overlappingDomains)}"
-                        : "no domain assignments";
-
-                    throw new InvalidOperationException(
-                        $"Ambiguous Articulate root routing detected for path '{rootNodePath}' between " +
-                        $"'{DescribeRoot(leftRoot)}' and '{DescribeRoot(rightRoot)}' ({overlapDescription}). " +
-                        "Use distinct paths or non-overlapping domain assignments.");
-                }
-            }
-        }
+            IReadOnlyList<Domain> domains) =>
+            ValidateRootPathMappings(
+                rootNodePath,
+                [.. articulateRoots.Select(root => (DescribeRoot(root), DomainsForContent(root, domains)))]);
 
         internal static void ValidateRootPathMappings(
             string rootNodePath,
             IReadOnlyList<IContent> articulateRoots,
-            IReadOnlyList<Domain> domains,
-            Uri currentUri)
-        {
-            var rootsWithDomains = articulateRoots
-                .Select(root => (Root: root, Domains: DomainsForContent(root, domains)))
-                .ToList();
+            IReadOnlyList<Domain> domains) =>
+            ValidateRootPathMappings(
+                rootNodePath,
+                [.. articulateRoots.Select(root => (DescribeRoot(root), DomainsForContent(root, domains)))]);
 
-            for (var i = 0; i < rootsWithDomains.Count; i++)
+        private static void ValidateRootPathMappings(
+            string rootNodePath,
+            IReadOnlyList<(string Description, List<Domain> Domains)> rootsWithDomains)
+        {
+            for (int i = 0; i < rootsWithDomains.Count; i++)
             {
-                for (var j = i + 1; j < rootsWithDomains.Count; j++)
+                for (int j = i + 1; j < rootsWithDomains.Count; j++)
                 {
-                    (IContent leftRoot, List<Domain> leftDomains) = rootsWithDomains[i];
-                    (IContent rightRoot, List<Domain> rightDomains) = rootsWithDomains[j];
+                    (string leftDescription, List<Domain> leftDomains) = rootsWithDomains[i];
+                    (string rightDescription, List<Domain> rightDomains) = rootsWithDomains[j];
 
                     List<string> overlappingDomains =
                     [
                         .. leftDomains
-                            .Where(leftDomain => rightDomains.Any(rightDomain => ArticulateDomainMatcher.Matches(leftDomain, rightDomain, currentUri)))
+                            .Where(leftDomain => rightDomains.Any(rightDomain => ArticulateDomainMatcher.Matches(leftDomain, rightDomain, _domainComparisonBaseUri)))
                             .Select(leftDomain => leftDomain.Name)
                             .Distinct(StringComparer.OrdinalIgnoreCase)
                     ];
@@ -191,13 +151,13 @@ namespace Articulate.Routing
                         continue;
                     }
 
-                    var overlapDescription = overlappingDomains.Count > 0
+                    string overlapDescription = overlappingDomains.Count > 0
                         ? $"overlapping domains: {string.Join(", ", overlappingDomains)}"
                         : "no domain assignments";
 
                     throw new InvalidOperationException(
                         $"Ambiguous Articulate root routing detected for path '{rootNodePath}' between " +
-                        $"'{DescribeRoot(leftRoot)}' and '{DescribeRoot(rightRoot)}' ({overlapDescription}). " +
+                        $"'{leftDescription}' and '{rightDescription}' ({overlapDescription}). " +
                         "Use distinct paths or non-overlapping domain assignments.");
                 }
             }
@@ -243,7 +203,7 @@ namespace Articulate.Routing
                     $"for '{propertyAlias}'. Route segments must be a single URL segment.");
             }
 
-            if (_reservedRouteSegments.Contains(normalizedRouteSegment))
+            if (ArticulateRouteSegmentHelper.Reserved.Contains(normalizedRouteSegment))
             {
                 throw new InvalidOperationException(
                     $"Articulate root '{articulateRootName}' (id: {articulateRootId}) cannot use reserved route segment " +
