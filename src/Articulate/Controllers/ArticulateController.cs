@@ -67,7 +67,16 @@ namespace Articulate.Controllers
                 null,
                 [.. listNodes.Select(x => x.Id)]);
 
-            return GetPagedListView(master, listNodes[0], posts, totalPosts, p);
+            return GetPagedListView(
+                master,
+                master.Url(),
+                totalPosts,
+                p,
+                pager => new ListModel(listNodes[0], pager, posts, PublishedValueFallback)
+                {
+                    SocialTitle = master.BlogTitle.IfNullOrWhiteSpace(master.Name),
+                    SocialUrl = master.Url(mode: UrlMode.Absolute)
+                });
         }
     }
 }
