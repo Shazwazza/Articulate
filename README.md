@@ -43,7 +43,7 @@ Articulate provides different authoring clients for different workflows. The Mar
 
 ### Output caching
 
-The RSS feeds and tag pages are output cached only when the site turns on Umbraco's website output cache (`Umbraco:CMS:Website:OutputCache:Enabled`, Umbraco 17.4.0 and later). Articulate does not add output caching on its own. When it is on, tag pages are cached for 60 seconds and RSS feeds for 300 seconds. Publishing does not clear these entries, so new posts can take that long to appear. Preview requests, signed-in users, and sites using Umbraco Basic Auth are never cached.
+The RSS feeds and tag pages are output cached only when the site turns on Umbraco's website output cache (`Umbraco:CMS:Website:OutputCache:Enabled`, Umbraco 17.4.0 and later). Articulate does not add output caching on its own, and does not cache when only Delivery API output caching is enabled. When website output caching is on, tag pages are cached for 60 seconds and RSS feeds for 300 seconds. Content changes do not clear these entries, so new, edited, or unpublished posts can take that long to take effect. Preview requests, signed-in users, `Cache-Control: no-store` responses, and sites using Umbraco Basic Auth are never cached.
 
 ## Documentation
 
