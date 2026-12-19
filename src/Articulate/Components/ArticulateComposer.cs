@@ -92,17 +92,17 @@ namespace Articulate.Components
 
             _ = services.ConfigureOptions<ArticulatePipelineStartupFilter>();
 
+            // Only used when the site enables Umbraco:CMS:Website:OutputCache, which adds the middleware.
             _ = services.AddOutputCache(options =>
             {
-                options.AddPolicy("Articulate120", policyBuilder =>
-                    policyBuilder
-                        .Expire(TimeSpan.FromSeconds(120)));
                 options.AddPolicy("Articulate300", policyBuilder =>
                     policyBuilder
-                        .Expire(TimeSpan.FromSeconds(300)));
+                        .Expire(TimeSpan.FromSeconds(300))
+                        .AddPolicy<ArticulateOutputCachePolicy>());
                 options.AddPolicy("Articulate60", policyBuilder =>
                     policyBuilder
-                        .Expire(TimeSpan.FromSeconds(60)));
+                        .Expire(TimeSpan.FromSeconds(60))
+                        .AddPolicy<ArticulateOutputCachePolicy>());
             });
         }
     }
