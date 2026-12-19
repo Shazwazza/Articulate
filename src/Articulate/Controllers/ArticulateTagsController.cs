@@ -111,12 +111,19 @@ namespace Articulate.Controllers
                 tagGroup,
                 baseUrl);
 
+            var pageNameAlias = tagGroup == ArticulateConstants.DataType.ArticulateTags
+                ? "tagsPageName"
+                : "categoriesPageName";
+
             var tagListModel = new TagListModel(
                 rootPageModel,
-                CurrentPage.Name,
+                CurrentPage.Value<string>(pageNameAlias).IfNullOrWhiteSpace(CurrentPage.Name),
                 rootPageModel.PageSize,
                 new PostTagCollection(contentByTags),
-                PublishedValueFallback);
+                PublishedValueFallback)
+            {
+                SocialUrl = CurrentPage.Url(mode: UrlMode.Absolute).EnsureEndsWith('/') + baseUrl
+            };
 
             return View("Tags", tagListModel);
         }
@@ -156,7 +163,26 @@ namespace Articulate.Controllers
                     masterModel.PageSize);
             }
 
-            return contentByTag is not { Posts: not null } ? NotFound() : GetPagedListView(masterModel, CurrentPage, contentByTag.Posts, contentByTag.PostCount, p);
+            if (contentByTag is not { Posts: not null })
+            {
+                return NotFound();
+            }
+
+            // The URL can differ from the stored tag in casing, so name the page after the stored tag.
+            var tagName = contentByTag.Posts
+                .SelectMany(x => tagGroup == ArticulateConstants.DataType.ArticulateTags ? x.Tags : x.Categories)
+                .FirstOrDefault(x => x.InvariantEquals(contentByTag.TagName)) ?? contentByTag.TagName;
+            var tagPath = baseUrl.EnsureEndsWith('/') + tagName.SafeEncodeUrlSegments();
+
+            return GetPagedListView(
+                masterModel,
+                CurrentPage.Url().EnsureEndsWith('/') + tagPath,
+                contentByTag.PostCount,
+                p,
+                pager => new ListModel(CurrentPage, pager, contentByTag.Posts, PublishedValueFallback, tagName)
+                {
+                    SocialUrl = CurrentPage.Url(mode: UrlMode.Absolute).EnsureEndsWith('/') + tagPath
+                });
         }
     }
 }

@@ -700,26 +700,10 @@ namespace Articulate.Models
             };
             _ = builder.AppendHtml(twitterTag);
 
-            var openGraphTitle = new TagBuilder("meta")
-            {
-                TagRenderMode = TagRenderMode.SelfClosing,
-                Attributes = { ["property"] = "og:title", ["content"] = model.Name },
-            };
-            _ = builder.AppendHtml(openGraphTitle);
-
-            var openGraphType = new TagBuilder("meta")
-            {
-                TagRenderMode = TagRenderMode.SelfClosing,
-                Attributes = { ["property"] = "og:type", ["content"] = "article" },
-            };
-            _ = builder.AppendHtml(openGraphType);
-
-            var openGraphUrl = new TagBuilder("meta")
-            {
-                TagRenderMode = TagRenderMode.SelfClosing,
-                Attributes = { ["property"] = "og:url", ["content"] = model.Url(mode: UrlMode.Absolute) },
-            };
-            _ = builder.AppendHtml(openGraphUrl);
+            var page = model as MasterModel;
+            AppendOpenGraphTag(builder, "og:title", page?.SocialTitle ?? model.Name);
+            AppendOpenGraphTag(builder, "og:type", model is PostModel ? "article" : "website");
+            AppendOpenGraphTag(builder, "og:url", page?.SocialUrl ?? model.Url(mode: UrlMode.Absolute));
         }
 
         /// <summary>
@@ -737,39 +721,48 @@ namespace Articulate.Models
         /// </summary>
         public static void PostSocialMetaTags(PostModel model, HttpRequest request, IHtmlContentBuilder builder)
         {
-            if (!model.CroppedPostImageUrl.IsNullOrWhiteSpace())
+            AppendOpenGraphImage(builder, request, model.CroppedPostImageUrl);
+
+            var description = model.SocialMetaDescription.IfNullOrWhiteSpace(model.Excerpt);
+            if (!description.IsNullOrWhiteSpace())
             {
-                var openGraphImage = new TagBuilder("meta")
-                {
-                    TagRenderMode = TagRenderMode.SelfClosing,
-                    Attributes =
-                    {
-                        ["property"] = "og:image", ["content"] = request.GetDomain() + model.CroppedPostImageUrl
-                    },
-                };
-
-                _ = builder.AppendHtml(openGraphImage);
+                AppendOpenGraphTag(builder, "og:description", description);
             }
+        }
 
-            if (model.SocialMetaDescription.IsNullOrWhiteSpace() && model.Excerpt.IsNullOrWhiteSpace())
+        /// <summary>
+        /// Renders the social image and description for pages that are not posts.
+        /// </summary>
+        internal static void PageSocialMetaTags(IMasterModel model, HttpRequest request, IHtmlContentBuilder builder)
+        {
+            AppendOpenGraphImage(
+                builder,
+                request,
+                model is IImageModel { CroppedWideUrl.Length: > 0 } image ? image.CroppedWideUrl : model.BlogBanner);
+
+            if (!model.PageDescription.IsNullOrWhiteSpace())
             {
-                return;
+                AppendOpenGraphTag(builder, "og:description", model.PageDescription);
             }
+        }
 
-            var openGraphDesc = new TagBuilder("meta")
+        private static void AppendOpenGraphImage(IHtmlContentBuilder builder, HttpRequest request, string imageUrl)
+        {
+            // Media on external storage already has an absolute URL, which replaces the site domain.
+            if (!imageUrl.IsNullOrWhiteSpace()
+                && Uri.TryCreate(request.GetDomain(), UriKind.Absolute, out Uri domain)
+                && Uri.TryCreate(domain, imageUrl, out Uri absoluteUrl))
+            {
+                AppendOpenGraphTag(builder, "og:image", absoluteUrl.AbsoluteUri);
+            }
+        }
+
+        private static void AppendOpenGraphTag(IHtmlContentBuilder builder, string property, string content) =>
+            _ = builder.AppendHtml(new TagBuilder("meta")
             {
                 TagRenderMode = TagRenderMode.SelfClosing,
-                Attributes =
-                {
-                    ["property"] = "og:description",
-                    ["content"] = model.SocialMetaDescription.IsNullOrWhiteSpace()
-                        ? model.Excerpt
-                        : model.SocialMetaDescription
-                },
-            };
-
-            _ = builder.AppendHtml(openGraphDesc);
-        }
+                Attributes = { ["property"] = property, ["content"] = content },
+            });
 
         /// <summary>
         /// Gets the archive list nodes for the blog.

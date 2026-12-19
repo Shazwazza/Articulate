@@ -49,12 +49,14 @@ namespace Articulate.Controllers
 
             if (term is null)
             {
-                return View("List", CreateEmptyListModel(currentPage, masterModel));
+                return View(
+                    "List",
+                    CreateListModel(masterModel, new PagerModel(masterModel.PageSize, 0, 0), [], null, indexName));
             }
 
             if (p is 1)
             {
-                return Redirect(BuildSearchUrl(currentPage, term, indexName));
+                return Redirect(AddSearchQuery(masterModel.ArticulateSearchUrl(), term, indexName));
             }
 
             var pageNumber = p is > 0 ? p.Value : 1;
@@ -67,7 +69,12 @@ namespace Articulate.Controllers
                 pageNumber - 1,
                 out var totalPosts);
 
-            return GetPagedListView(masterModel, currentPage, searchResult ?? [], totalPosts, pageNumber);
+            return GetPagedListView(
+                masterModel,
+                masterModel.ArticulateSearchUrl(),
+                totalPosts,
+                pageNumber,
+                pager => CreateListModel(masterModel, pager, searchResult ?? [], term, indexName));
         }
 
         private string? SanitizeIndexName(string? indexName)
@@ -94,17 +101,24 @@ namespace Articulate.Controllers
             return Umbraco.Cms.Core.Constants.UmbracoIndexes.ExternalIndexName;
         }
 
-        private ListModel CreateEmptyListModel(IPublishedContent currentPage, MasterModel masterModel) =>
+        private ListModel CreateListModel(
+            MasterModel masterModel,
+            PagerModel pager,
+            IEnumerable<IPublishedContent> listItems,
+            string? term,
+            string? indexName) =>
             new(
-                currentPage,
-                new PagerModel(masterModel.PageSize, 0, 0),
-                [],
-                PublishedValueFallback);
+                masterModel.RootBlogNode,
+                pager,
+                listItems,
+                PublishedValueFallback,
+                masterModel.RootBlogNode.Value<string>("searchPageName").IfNullOrWhiteSpace(masterModel.Name))
+            {
+                SocialUrl = AddSearchQuery(masterModel.ArticulateSearchUrl(includeDomain: true), term, indexName)
+            };
 
-        private string BuildSearchUrl(IPublishedContent currentPage, string term, string? indexName)
+        private static string AddSearchQuery(string url, string? term, string? indexName)
         {
-            var url = currentPage.Url(PublishedUrlProvider);
-
             if (!string.IsNullOrWhiteSpace(term))
             {
                 url = Microsoft.AspNetCore.WebUtilities.QueryHelpers.AddQueryString(url, "term", term);

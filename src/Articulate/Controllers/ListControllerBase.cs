@@ -46,7 +46,27 @@ namespace Articulate.Controllers
             ArgumentNullException.ThrowIfNull(masterModel);
             ArgumentNullException.ThrowIfNull(pageNode);
             ArgumentNullException.ThrowIfNull(listItems);
-            if (!GetPagerModel(masterModel, totalPosts, p, out PagerModel? pager) || pager is null)
+
+            return GetPagedListView(
+                masterModel,
+                masterModel.Url(),
+                totalPosts,
+                p,
+                pager => new ListModel(pageNode, pager, listItems, PublishedValueFallback));
+        }
+
+        /// <summary>
+        /// Gets a paged list view whose paging links point at <paramref name="pageUrl"/>.
+        /// </summary>
+        private protected IActionResult GetPagedListView(
+            IMasterModel masterModel,
+            string pageUrl,
+            long totalPosts,
+            int? p,
+            Func<PagerModel, ListModel> createListModel)
+        {
+            if (!PagingHelper.TryCreatePager(pageUrl, Request.Query, masterModel.PageSize, totalPosts, p, out PagerModel? pager)
+                || pager is null)
             {
                 return new RedirectToUmbracoPageResult(
                     masterModel.RootBlogNode,
@@ -54,9 +74,7 @@ namespace Articulate.Controllers
                     UmbracoContextAccessor);
             }
 
-            var listModel = new ListModel(pageNode, pager, listItems, PublishedValueFallback);
-
-            return View("List", listModel);
+            return View("List", createListModel(pager));
         }
 
         protected bool GetPagerModel(IMasterModel masterModel, long totalPosts, int? p, out PagerModel? pager)

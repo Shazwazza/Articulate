@@ -206,6 +206,16 @@ namespace Articulate.Models
         /// <inheritdoc/>
         public string PageTags { get; protected set; }
 
+        /// <summary>
+        /// Gets the social sharing title when it differs from the name of the wrapped content.
+        /// </summary>
+        internal string SocialTitle { get; init; }
+
+        /// <summary>
+        /// Gets the absolute URL of the page when it differs from the URL of the wrapped content.
+        /// </summary>
+        internal string SocialUrl { get; init; }
+
         protected IPublishedValueFallback PublishedValueFallback { get; }
 
     }
