@@ -4,19 +4,23 @@ using Umbraco.Cms.Core.Events;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Notifications;
 using Umbraco.Cms.Core.Services;
-using Umbraco.Cms.Infrastructure.Scoping;
 
 namespace Articulate.Components
 {
     /// <summary>
     /// Ensures required Articulate root child nodes exist on save and are published with the root when needed.
     /// </summary>
+    /// <remarks>
+    /// These notifications run after the root's transaction has committed. Do not wrap the work below in a scope:
+    /// on SQLite a scope that reads before it saves or publishes holds a read snapshot, and if another connection
+    /// writes in between, the write lock request fails with SQLITE_BUSY_SNAPSHOT until it times out. Each service
+    /// call opens its own scope, which takes the write lock before reading.
+    /// </remarks>
     internal class ArticulateRootContentLifecycleHandler(
         IContentTypeService contentTypeService,
         IContentService contentService,
         ILanguageService languageService,
-        ILogger<ArticulateRootContentLifecycleHandler> logger,
-        IScopeProvider scopeProvider)
+        ILogger<ArticulateRootContentLifecycleHandler> logger)
         : INotificationAsyncHandler<ContentSavedNotification>,
             INotificationAsyncHandler<ContentPublishedNotification>
     {
@@ -34,7 +38,6 @@ namespace Articulate.Components
                 var defaultLang = await languageService.GetDefaultIsoCodeAsync();
                 cancellationToken.ThrowIfCancellationRequested();
 
-                using IScope scope = scopeProvider.CreateScope(autoComplete: true);
                 _ = EnsureChildNodeExists(
                     c,
                     ArticulateConstants.ContentType.ArticulateArchive,
@@ -66,7 +69,6 @@ namespace Articulate.Components
                 var defaultLang = await languageService.GetDefaultIsoCodeAsync();
                 cancellationToken.ThrowIfCancellationRequested();
 
-                using IScope scope = scopeProvider.CreateScope(autoComplete: true);
                 PublishRequiredChildNode(
                     EnsureChildNodeExists(
                         root,

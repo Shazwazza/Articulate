@@ -96,7 +96,7 @@ async Task<int> BuildAsync(Opts o)
 
     if (o.Flag("update-locks"))
     {
-        foreach (var lockLane in new[] { "v17", "v18" })
+        foreach (var lockLane in new[] { "v17", "v18", "v19" })
         {
             Console.WriteLine($"> dotnet restore lock files ({lockLane})");
             await Run("dotnet", new[]
@@ -322,7 +322,7 @@ static class Env
 
     static string FindRepo()
     {
-        for (var d = new DirectoryInfo(Directory.GetCurrentDirectory()); d is not null; d = d.Parent)
+        for (var d = new DirectoryInfo(AppContext.GetData("EntryPointFileDirectoryPath") as string ?? Directory.GetCurrentDirectory()); d is not null; d = d.Parent)
             if (File.Exists(Path.Combine(d.FullName, "global.json")) &&
                 Directory.Exists(Path.Combine(d.FullName, "src", "Articulate.Web")))
                 return d.FullName;
@@ -386,7 +386,8 @@ sealed class Opts
     {
         "v17" => "v17",
         "v18" => "v18",
-        var x => throw new ArgumentException($"--lane must be v17 or v18 (got '{x}').")
+        "v19" => "v19",
+        var x => throw new ArgumentException($"--lane must be v17, v18 or v19 (got '{x}').")
     };
 
     public string? String(string key, string? fallback = null) => _v.TryGetValue(key, out var v) ? v : fallback;
