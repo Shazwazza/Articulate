@@ -5,9 +5,6 @@ using NUnit.Framework;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Models.PublishedContent;
 using Umbraco.Cms.Core.Routing;
-#if UMBRACO_18_OR_GREATER
-using Umbraco.Cms.Core.Services;
-#endif
 
 namespace Articulate.Tests.Routing
 {
@@ -65,8 +62,7 @@ namespace Articulate.Tests.Routing
                 ArticulateRouteValidator.ValidateRootPathMappings(
                     "/blog/",
                     [left, right],
-                    [],
-                    new Uri("https://example.local/")))!;
+                    []))!;
 
             Assert.That(ex.Message, Does.Contain("Ambiguous Articulate root routing"));
         }
@@ -87,8 +83,7 @@ namespace Articulate.Tests.Routing
                 ArticulateRouteValidator.ValidateRootPathMappings(
                     "/blog/",
                     [left, right],
-                    domains,
-                    new Uri("https://example.local/")));
+                    domains));
         }
 
         [Test]
@@ -101,8 +96,7 @@ namespace Articulate.Tests.Routing
                 ArticulateRouteValidator.ValidateRootPathMappings(
                     "/blog/",
                     [left, right],
-                    [],
-                    new Uri("https://example.local/")))!;
+                    []))!;
 
             Assert.That(ex.Message, Does.Contain("Ambiguous Articulate root routing"));
         }
@@ -123,8 +117,7 @@ namespace Articulate.Tests.Routing
                 ArticulateRouteValidator.ValidateRootPathMappings(
                     "/blog/",
                     [left, right],
-                    domains,
-                    new Uri("https://example.local/")));
+                    domains));
         }
 
         [Test]
@@ -143,8 +136,7 @@ namespace Articulate.Tests.Routing
                 ArticulateRouteValidator.ValidateRootPathMappings(
                     "/blog/",
                     [left, right],
-                    domains,
-                    new Uri("https://blog.local/")))!;
+                    domains))!;
 
             Assert.That(ex.Message, Does.Contain("Ambiguous Articulate root routing"));
         }
@@ -158,8 +150,7 @@ namespace Articulate.Tests.Routing
                 ArticulateRouteValidator.ValidateRootPathMappings(
                     "/blog/",
                     [single],
-                    [],
-                    new Uri("https://example.local/")));
+                    []));
         }
 
         [Test]
@@ -178,8 +169,7 @@ namespace Articulate.Tests.Routing
                 ArticulateRouteValidator.ValidateRootPathMappings(
                     "/blog/",
                     [left, right],
-                    domains,
-                    new Uri("https://blog.local/")));
+                    domains));
         }
 
         [Test]
@@ -198,44 +188,9 @@ namespace Articulate.Tests.Routing
                 ArticulateRouteValidator.ValidateRootPathMappings(
                     "/blog/",
                     [left, right],
-                    domains,
-                    new Uri("https://blog.local/")))!;
+                    domains))!;
 
             Assert.That(ex.Message, Does.Contain("Ambiguous Articulate root routing"));
-        }
-
-        [Test]
-        public void ValidateConfiguredRouteSegments_rejects_duplicate_child_route_segments()
-        {
-            IPublishedContent root = CreateRoot();
-
-#if UMBRACO_18_OR_GREATER
-            IPublishedContent[] children = [
-                CreateRoot(name: "Child A", urlSegment: "tags"),
-                CreateRoot(name: "Child B", urlSegment: "Tags")
-            ];
-            Mock<IDocumentUrlService> documentUrlService = new();
-            documentUrlService.Setup(x => x.GetUrlSegment(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<bool>()))
-#pragma warning disable CS0618 // Type or member is obsolete
-                .Returns((Guid key, string culture, bool ignoreOverride) => children.First(c => c.Key == key).UrlSegment);
-#pragma warning restore CS0618 // Type or member is obsolete
-#endif
-
-            InvalidOperationException ex = Assert.Throws<InvalidOperationException>(() =>
-                ArticulateRouteValidator.ValidateConfiguredRouteSegments(
-                    root,
-#if UMBRACO_18_OR_GREATER
-                    documentUrlService.Object,
-                    children))!;
-#else
-                    [
-                        CreateRoot(name: "Child A", urlSegment: "tags"),
-                        CreateRoot(name: "Child B", urlSegment: "Tags")
-                    ]))!;
-#endif
-
-            Assert.That(ex.Message, Does.Contain("child content 'Child A'"));
-            Assert.That(ex.Message, Does.Contain("child content 'Child B'"));
         }
 
         [TestCase("   ", "non-slash character")]

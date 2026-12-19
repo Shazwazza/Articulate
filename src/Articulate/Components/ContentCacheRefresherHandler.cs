@@ -1,7 +1,8 @@
 #nullable enable
+using Articulate.Routing;
 using Microsoft.Extensions.Logging;
-using Umbraco.Cms.Core.Events;
 using Umbraco.Cms.Core.Cache;
+using Umbraco.Cms.Core.Events;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Models.PublishedContent;
 using Umbraco.Cms.Core.Notifications;
@@ -9,7 +10,6 @@ using Umbraco.Cms.Core.PublishedCache;
 using Umbraco.Cms.Core.Services.Changes;
 using Umbraco.Cms.Core.Sync;
 using Umbraco.Cms.Infrastructure.Scoping;
-using Articulate.Routing;
 
 namespace Articulate.Components
 {
@@ -54,7 +54,7 @@ namespace Articulate.Components
                     break;
                 case MessageType.RefreshById:
                 case MessageType.RemoveById:
-                    RefreshById(
+                    _ = TryMarkDirtyById(
                         (int)notification.MessageObject,
                         notification.MessageType == MessageType.RemoveById);
                     break;
@@ -73,12 +73,17 @@ namespace Articulate.Components
         {
             foreach (ContentCacheRefresher.JsonPayload payload in payloads)
             {
-                if (payload.ChangeTypes.HasTypesAny(TreeChangeTypes.Remove | TreeChangeTypes.RefreshBranch |
-                                                    TreeChangeTypes.RefreshNode))
+                if (payload.ChangeTypes.HasType(TreeChangeTypes.RefreshAll))
                 {
-                    RefreshById(
-                        payload.Id,
-                        payload.ChangeTypes.HasTypesAny(TreeChangeTypes.Remove));
+                    MarkRoutesDirty("content cache refresh all", payload.Id, contentTypeAlias: null, contentPath: null);
+                    return;
+                }
+
+                if (payload.ChangeTypes.HasTypesAny(TreeChangeTypes.Remove | TreeChangeTypes.RefreshBranch |
+                                                    TreeChangeTypes.RefreshNode) &&
+                    TryMarkDirtyById(payload.Id, payload.ChangeTypes.HasTypesAny(TreeChangeTypes.Remove)))
+                {
+                    return; // one rebuild covers every payload
                 }
             }
         }
@@ -110,7 +115,7 @@ namespace Articulate.Components
             }
         }
 
-        private void RefreshById(int id, bool allowUnpublishedRefresh)
+        private bool TryMarkDirtyById(int id, bool allowUnpublishedRefresh)
         {
             using (scopeProvider.CreateScope(autoComplete: true))
             {
@@ -132,12 +137,12 @@ namespace Articulate.Components
                             id,
                             contentTypeAlias: null,
                             contentPath: null);
-                        return;
+                        return true;
                     }
 
                     if (!allowUnpublishedRefresh)
                     {
-                        return;
+                        return false;
                     }
                 }
 
@@ -148,7 +153,7 @@ namespace Articulate.Components
                         item.ContentType.Alias,
                         GetArticulateRoots()))
                 {
-                    return;
+                    return false;
                 }
 
                 MarkRoutesDirty(
@@ -156,6 +161,7 @@ namespace Articulate.Components
                     item.Id,
                     item.ContentType.Alias,
                     item.Path);
+                return true;
             }
         }
 

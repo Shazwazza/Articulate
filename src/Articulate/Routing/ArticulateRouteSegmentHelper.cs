@@ -5,7 +5,16 @@ namespace Articulate.Routing
 {
     internal static class ArticulateRouteSegmentHelper
     {
-        private static string Normalize(string? routeSegment) => routeSegment?.Trim().Trim('/') ?? string.Empty;
+        public const string Rss = "rss";
+        public const string Author = "author";
+        public const string NewPost = "a-new";
+        public const string OpenSearch = "opensearch";
+        public const string MetaWeblog = "metaweblog";
+        public const string WlwManifest = "wlwmanifest";
+        public const string Rsd = "rsd";
+
+        public static readonly IReadOnlySet<string> Reserved =
+            new HashSet<string>([Rss, Author, NewPost, OpenSearch, MetaWeblog, WlwManifest, Rsd], StringComparer.OrdinalIgnoreCase);
 
         public static string? NormalizeOrNull(string? routeSegment)
         {
@@ -21,5 +30,7 @@ namespace Articulate.Routing
             string? normalizedRouteSegment = NormalizeOrNull(routeSegment);
             return normalizedRouteSegment is null ? null : $"{rootNodePath}{normalizedRouteSegment}";
         }
+
+        private static string Normalize(string? routeSegment) => routeSegment?.Trim().Trim('/') ?? string.Empty;
     }
 }
