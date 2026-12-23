@@ -5,13 +5,15 @@ description: Raise Articulate's minimum Umbraco versions for both package lanes,
 
 # Updating the Umbraco floors
 
-Articulate pins a floor per lane, e.g. `[17.8.2,18.0.0)` for v17 and `[18.3.2,19.0.0)` for v18. Past examples: #603 (17.7.2 and 18.2.2) and #615 (17.8.2 and 18.3.2). Read their diffs before starting.
+Articulate pins a floor per lane, e.g. `[17.8.3,18.0.0)` for v17 and `[18.3.3,19.0.0)` for v18. Past examples: #603 (17.7.2 and 18.2.2), #615 (17.8.2 and 18.3.2) and #620 (17.8.3 and 18.3.3). Read their diffs before starting.
 
 Work on a branch from `develop`. Both lanes normally move together.
 
 ## 1. NuGet floors
 
-In `Directory.Packages.props`, update `UmbracoCmsPackageVersion` for each lane. Leave `UmbracoCodePackageVersion`, `TinyMceUmbracoPackageVersion` and `MarkdigPackageVersion` alone unless restore asks for more: a new Umbraco version can raise transitive minimums and fail restore with NU1605. Raise only the floors it names (#615 raised OpenIddict.Abstractions and the v18 Markdig floor).
+In `Directory.Packages.props`, update `UmbracoCmsPackageVersion` for each lane. Leave `UmbracoCodePackageVersion`, `TinyMceUmbracoPackageVersion` and `MarkdigPackageVersion` alone unless restore asks for more: a new Umbraco version can raise transitive minimums and fail restore with NU1605. Raise only the floors it names (#615 raised OpenIddict.Abstractions and the v18 Markdig floor; #620 raised ImageSharp).
+
+The "Security floor for transitive deps" block in `Directory.Packages.props` pins patched versions of packages that Umbraco or OpenIddict pull in, and `Articulate.csproj` and `Articulate.Web.csproj` reference them directly. Check whether the new Umbraco version already requires the patched versions. If it does, remove that floor and its references (#620 dropped `System.Security.Cryptography.Pkcs`/`Xml`). Then add floors for any new advisories that NuGet audit reports, and update the GHSA list in the comment.
 
 ## 2. Back Office client floors
 
@@ -52,4 +54,4 @@ Run `dotnet run --file build/test.cs -- fresh --lane all` too if the release not
 
 ## 6. Open the PR
 
-Title it like `chore(deps): bump Umbraco to 17.8.2 and 18.3.2`. List the new floors, the advisories they fix (link the GHSA IDs), any transitive floors you raised and why, and the validation commands you ran.
+Title it like `chore(deps): bump Umbraco to 17.8.3 and 18.3.3`. List the new floors, the advisories they fix (link the GHSA IDs), any transitive floors you raised and why, and the validation commands you ran.
