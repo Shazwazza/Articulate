@@ -1,6 +1,6 @@
 # Articulate promotion utility
 
-`build/promote.cs` creates and validates a local candidate for an independent LTS/STS branch. It cherry-picks commits that already fit that lane; it does not port version or lock-file changes between lanes or update the target branch. For the dual-lane PR branch (`pr/v18-build`), merge or fast-forward source changes normally. It never pushes or opens a pull request. See [Updating branches](../BUILD.md#updating-branches).
+`build/promote.cs` creates and validates a local candidate for an independent LTS/STS branch. It cherry-picks commits that already fit that lane; it does not port version or lock-file changes between lanes or update the target branch. For changes that apply to both lanes, merge them to `develop` normally. It never pushes or opens a pull request. See [Updating branches](../BUILD.md#updating-branches).
 
 ```text
 dotnet run --file build/promote.cs -- patch [options]

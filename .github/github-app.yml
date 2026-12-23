@@ -1,0 +1,21 @@
+scripts:
+  - name: Setup (restore and build v17 with the Back Office client)
+    command: dotnet run --file build/build.cs -- build --configuration Debug --client true --sample false
+    triggers:
+      - session.create
+  - name: Test v17
+    command: dotnet run --file build/build.cs -- build --configuration Debug --tests --client false --sample false
+  - name: Test v18
+    command: dotnet run --file build/build.cs -- build --lane v18 --configuration Debug --tests --client false --sample false
+  - name: Client checks v17
+    command: dotnet run --file build/build.cs -- client --lane v17
+  - name: Client checks v18
+    command: dotnet run --file build/build.cs -- client --lane v18
+  - name: Run test site v17
+    command: dotnet run --file build/build.cs -- site --lane v17
+  - name: Build v18 with the Back Office client (run before the v18 site)
+    command: dotnet run --file build/build.cs -- build --lane v18 --configuration Debug --client true --sample false
+  - name: Run test site v18
+    command: dotnet run --file build/build.cs -- site --lane v18
+
+server_ready_pattern: '(?i)Now listening on:\s+(https://\S+)'
