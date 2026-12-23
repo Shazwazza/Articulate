@@ -1,12 +1,10 @@
 #nullable enable
 using System.Data;
 using Articulate.Routing;
-using Examine;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
@@ -19,7 +17,6 @@ using Umbraco.Cms.Core.PublishedCache;
 using Umbraco.Cms.Core.Routing;
 using Umbraco.Cms.Core.Scoping;
 using Umbraco.Cms.Core.Services;
-using Umbraco.Cms.Core.Services.Navigation;
 using Umbraco.Cms.Core.Web;
 using Umbraco.Cms.Web.Common.Controllers;
 using Umbraco.Cms.Web.Common.Routing;
@@ -31,59 +28,6 @@ namespace Articulate.Tests.Routing
     [TestFixture]
     public class ArticulateRouteValueTransformerTests
     {
-        private IServiceProvider _originalServiceProvider = null!;
-        private ServiceProvider _testServiceProvider = null!;
-
-        [OneTimeSetUp]
-        public void SetUp()
-        {
-            _originalServiceProvider = StaticServiceProvider.Instance;
-
-            var publishedUrlProvider = new Mock<IPublishedUrlProvider>();
-            publishedUrlProvider
-                .Setup(x => x.GetUrl(
-                    It.IsAny<IPublishedContent>(),
-                    It.IsAny<UrlMode>(),
-                    It.IsAny<string?>(),
-                    It.IsAny<Uri?>()))
-                .Returns((IPublishedContent content, UrlMode _, string? _, Uri? _) =>
-                    content.Id == 100 ? "/blog/" : "/news/");
-
-            _testServiceProvider = new ServiceCollection()
-                .AddSingleton(publishedUrlProvider.Object)
-                .AddSingleton(Mock.Of<IVariationContextAccessor>())
-                .AddSingleton(Mock.Of<IDomainCache>())
-                .AddSingleton(Mock.Of<IPublishedContentCache>())
-                .AddSingleton(Mock.Of<IMediaNavigationQueryService>())
-                .AddSingleton(Mock.Of<IPublishedModelFactory>())
-                .AddSingleton(Mock.Of<IDocumentNavigationQueryService>())
-                .AddSingleton(Mock.Of<IPublishedContentStatusFilteringService>())
-                .AddSingleton(Mock.Of<IPublishedValueFallback>())
-                .AddSingleton(Mock.Of<IUserService>())
-                .AddSingleton(Mock.Of<IUmbracoContextAccessor>())
-                .AddSingleton(Mock.Of<ISiteDomainMapper>())
-                .AddSingleton(Mock.Of<ITemplateService>())
-                .AddSingleton(Mock.Of<IContentTypeService>())
-                .AddSingleton(Mock.Of<IMediaTypeService>())
-                .AddSingleton(Mock.Of<IMemberTypeService>())
-#if !UMBRACO_18_OR_GREATER
-                .AddSingleton(Mock.Of<IFileService>())
-#endif
-                .AddSingleton(Microsoft.Extensions.Options.Options.Create(new WebRoutingSettings()))
-                .AddSingleton(Mock.Of<IExamineManager>())
-                .AddSingleton(Mock.Of<IDocumentUrlService>())
-                .BuildServiceProvider();
-
-            StaticServiceProvider.Instance = _testServiceProvider;
-        }
-
-        [OneTimeTearDown]
-        public void TearDown()
-        {
-            _testServiceProvider.Dispose();
-            StaticServiceProvider.Instance = _originalServiceProvider;
-        }
-
         [Test]
         public async Task TransformAsync_routes_seeded_articulate_path_to_controller_and_content()
         {

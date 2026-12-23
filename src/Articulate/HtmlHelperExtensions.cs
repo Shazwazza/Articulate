@@ -19,6 +19,10 @@ namespace Articulate
             {
                 PublishedContentExtensions.PostSocialMetaTags(postModel, html.ViewContext.HttpContext.Request, builder);
             }
+            else
+            {
+                PublishedContentExtensions.PageSocialMetaTags(model, html.ViewContext.HttpContext.Request, builder);
+            }
 
             return builder;
         }

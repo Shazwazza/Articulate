@@ -10,6 +10,7 @@ namespace Articulate.Models
     {
         private readonly IEnumerable<IPublishedContent> _listItems;
         private readonly Lazy<PostModel[]> _posts;
+        private readonly string? _pageName;
 
         /// <summary>
         /// Accepts an explicit list of child items
@@ -46,6 +47,24 @@ namespace Articulate.Models
 
             _posts = new Lazy<PostModel[]>(BuildPosts, LazyThreadSafetyMode.ExecutionAndPublication);
         }
+
+        /// <summary>
+        /// Creates a list for a page that has no content item of its own, such as a tag or the search results
+        /// </summary>
+        internal ListModel(
+            IPublishedContent content,
+            PagerModel? pager,
+            IEnumerable<IPublishedContent>? listItems,
+            IPublishedValueFallback publishedValueFallback,
+            string pageName)
+            : this(content, pager, listItems, publishedValueFallback)
+        {
+            _pageName = pageName;
+            PageTags = pageName;
+        }
+
+        /// <inheritdoc/>
+        public override string Name => _pageName ?? base.Name;
 
         /// <summary>
         /// Gets the pager model
