@@ -6,15 +6,15 @@ services:
       target: chiseled
       args:
         BUILD_CONFIGURATION: ${BUILD_CONFIGURATION:-Release}
-        TARGET_FRAMEWORK: ${TARGET_FRAMEWORK:-net10.0}
-        DOTNET_SDK_IMAGE: ${DOTNET_SDK_IMAGE:-mcr.microsoft.com/dotnet/sdk:10.0}
-        DOTNET_ASPNET_IMAGE: ${DOTNET_ASPNET_IMAGE:-mcr.microsoft.com/dotnet/aspnet:10.0}
-        # UMBRACO_CMS_VERSION and TinyMCE versions come from Directory.Packages.props
-        # via run.cs ConfigureLane. Set them in the shell for direct `docker compose` use.
+        # Lane-specific values come from run.cs ConfigureLane (versions from Directory.Packages.props);
+        # set them in the shell for direct `docker compose` use. No defaults, so a lane never builds with another lane's values.
+        TARGET_FRAMEWORK: ${TARGET_FRAMEWORK:?TARGET_FRAMEWORK is required (see run.cs ConfigureLane)}
+        DOTNET_SDK_IMAGE: ${DOTNET_SDK_IMAGE:?DOTNET_SDK_IMAGE is required (see run.cs ConfigureLane)}
+        DOTNET_ASPNET_IMAGE: ${DOTNET_ASPNET_IMAGE:?DOTNET_ASPNET_IMAGE is required (see run.cs ConfigureLane)}
         UMBRACO_CMS_VERSION: ${UMBRACO_CMS_VERSION:?UMBRACO_CMS_VERSION is required (see run.cs ConfigureLane)}
         SIXLABORS_IMAGESHARP_VERSION: ${SIXLABORS_IMAGESHARP_VERSION:?SIXLABORS_IMAGESHARP_VERSION is required (see run.cs ConfigureLane)}
         SIXLABORS_IMAGESHARP_WEB_VERSION: ${SIXLABORS_IMAGESHARP_WEB_VERSION:?SIXLABORS_IMAGESHARP_WEB_VERSION is required (see run.cs ConfigureLane)}
-        PACKAGE_SOURCE: ${PACKAGE_SOURCE:-build/Release/v17}
+        PACKAGE_SOURCE: ${PACKAGE_SOURCE:?PACKAGE_SOURCE is required (see run.cs ConfigureLane)}
         USE_TINYMCE_UMBRACO: ${USE_TINYMCE_UMBRACO:-false}
         # Dockerfile validates this when USE_TINYMCE_UMBRACO=true; empty is valid when it is off.
         TINYMCE_UMBRACO_PACKAGE_VERSION: ${TINYMCE_UMBRACO_PACKAGE_VERSION:-}

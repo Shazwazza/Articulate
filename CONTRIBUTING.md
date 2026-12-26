@@ -8,31 +8,34 @@ Thanks for helping out! This covers how changes get into Articulate. For setting
 - `main` and the old `release/*` branches aren't used for current work, so please don't target them.
 - Releases are tagged from `develop` by the maintainer. Contributors don't need to change versions.
 
-## Two package lanes
+## Package lanes
 
-One codebase builds two NuGet packages, both on .NET 10:
+One codebase builds three NuGet packages. `v17` and `v18` target .NET 10; `v19` targets .NET 11 and needs its SDK:
 
 | Lane | Package | Umbraco |
 |------|---------|---------|
 | `v17` | Articulate 7.x | Umbraco 17 |
 | `v18` | Articulate 8.x | Umbraco 18 |
+| `v19` | Articulate 9.x | Umbraco 19 |
 
-Every change has to build and pass tests in both lanes. Where the Umbraco APIs differ, use `#if UMBRACO_18_OR_GREATER` - the [compatibility notes in DEVELOP.md](DEVELOP.md#compatibility) list the known differences. Back Office client code goes in `src/Articulate.Web/Client/common/`, not in the per-lane folders.
+Every change has to build and pass tests in every lane. Where the Umbraco APIs differ, use `#if UMBRACO_18_OR_GREATER` or `#if UMBRACO_19_OR_GREATER` - see the [compatibility notes in DEVELOP.md](DEVELOP.md#compatibility). Back Office client code goes in `src/Articulate.Web/Client/common/`, not in the per-lane folders.
 
 ## Before you open a pull request
 
-Run the build and unit tests for both lanes from the repo root:
+Run the build and unit tests for every lane from the repo root:
 
 ```sh
 dotnet run --file build/build.cs -- build --configuration Debug --tests --client false --sample false
 dotnet run --file build/build.cs -- build --lane v18 --configuration Debug --tests --client false --sample false
+dotnet run --file build/build.cs -- build --lane v19 --configuration Debug --tests --client false --sample false
 ```
 
-If you changed the Back Office client, run its checks for both lanes too:
+If you changed the Back Office client, run its checks for every lane too:
 
 ```sh
 dotnet run --file build/build.cs -- client --lane v17
 dotnet run --file build/build.cs -- client --lane v18
+dotnet run --file build/build.cs -- client --lane v19
 ```
 
 If you changed themes, packaging or anything that ships, build the Release packages and run the package checks:
@@ -42,7 +45,7 @@ dotnet run --file build/build.cs -- build --lane v17 --sample
 node build/smoke-package.mjs build/Release/v17
 ```
 
-Do the same for `v18`. To run the HTTP E2E suite against those packages, see [build/test-help.md](build/test-help.md), or add the `e2e` label to your pull request so CI runs it.
+Do the same for `v18` and `v19`. To run the HTTP E2E suite against those packages, see [build/test-help.md](build/test-help.md), or add the `e2e` label to your pull request so CI runs it.
 
 A few more things:
 
@@ -55,7 +58,7 @@ A few more things:
 
 - Use a [conventional commit](https://www.conventionalcommits.org/) style title, like the existing history: `fix(routing): ...`, `feat: ...`, `chore(deps): ...`, `docs: ...`.
 - Fill in the pull request template, including the commands you ran.
-- CI builds and tests both lanes on every pull request.
+- CI builds and tests every lane on every pull request.
 - Keep docs current. If your change affects something described in the README, DEVELOP.md, BUILD.md, `build/help.md` or the agent docs below, update them in the same pull request.
 
 ## AI agents

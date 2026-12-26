@@ -4,8 +4,8 @@ applyTo: ".github/workflows/**,.github/aw/**,.actrc"
 
 # GitHub Actions workflows
 
-- `build.yml` is the only CI workflow. It builds, tests and smoke-checks both lanes in a matrix, optionally runs E2E, uploads packages, then offers MyGet and nuget.org pushes behind protected environments. BUILD.md "CI trigger policy" describes it; update that section with any trigger, job or publishing change.
-- There's no docs-only skip, so every PR runs both lane builds.
+- `build.yml` is the only CI workflow. It builds, tests and smoke-checks every lane in a matrix, optionally runs E2E, uploads packages, then offers MyGet and nuget.org pushes behind protected environments. BUILD.md "CI trigger policy" describes it; update that section with any trigger, job or publishing change.
+- There's no docs-only skip, so every PR runs every lane build.
 - Pin third-party actions to a full commit SHA with a version comment, as the existing steps do.
 - Keep `permissions: contents: read` at the top level and grant extra scopes per job only (the `nuget` job needs `id-token: write` for Trusted Publishing).
 - The publishing jobs must stay limited to `Shazwazza/Articulate`, their protected environments and the refs they allow today. Never expose secrets to pull request jobs.

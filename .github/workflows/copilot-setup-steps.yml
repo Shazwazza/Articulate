@@ -38,6 +38,8 @@ jobs:
         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with:
           global-json-file: global.json
+          # The v19 lane targets net11.0.
+          dotnet-version: 11.0.x
           cache: true
           cache-dependency-path: "**/packages.*.lock.json"
 
@@ -63,7 +65,8 @@ jobs:
         working-directory: src/Articulate.Web/Client
         run: pnpm install --frozen-lockfile
 
-      - name: Restore NuGet packages for both lanes
+      - name: Restore NuGet packages for every lane
         run: |
           dotnet restore src/Articulate.sln -p:ArticulatePackageLane=v17 --locked-mode
           dotnet restore src/Articulate.sln -p:ArticulatePackageLane=v18 --locked-mode
+          dotnet restore src/Articulate.sln -p:ArticulatePackageLane=v19 --locked-mode

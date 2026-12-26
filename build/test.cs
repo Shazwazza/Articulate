@@ -44,40 +44,21 @@ static void Help()
 
 static async Task<int> RunE2e(Options options)
 {
+    // Called by docker-test against its own candidate; use 'fresh' to test packages directly.
     options.Validate("e2e", "lane", "candidate-project", "candidate-port");
+    var lane = options.Get("lane") ?? throw new ArgumentException("e2e requires --lane v17, v18 or v19.");
+    if (lane is not ("v17" or "v18" or "v19")) throw new ArgumentException($"--lane must be v17, v18 or v19 (got '{lane}').");
     var candidateProject = options.Get("candidate-project");
     var candidatePort = options.Get("candidate-port");
-    if ((candidateProject is null) != (candidatePort is null))
-        throw new ArgumentException("--candidate-project and --candidate-port must be used together.");
-    var lanes = options.Get("lane", "all") switch
-    {
-        "v17" => new[] { "v17" },
-        "v18" => new[] { "v18" },
-        "all" when candidateProject is null => new[] { "v17", "v18" },
-        "all" => throw new ArgumentException("Candidate E2E requires one lane."),
-        var lane => throw new ArgumentException($"--lane must be v17, v18 or all (got '{lane}').")
-    };
-
+    if (candidateProject is null || candidatePort is null)
+        throw new ArgumentException("e2e needs --candidate-project and --candidate-port from docker-test. Use 'fresh' to test packages.");
+    if (!Regex.IsMatch(candidateProject, $@"^(?:art_e2e_candidate|art_e2e_native)_{lane}_[a-f0-9]{{32}}$", RegexOptions.CultureInvariant))
+        throw new ArgumentException("--candidate-project must be a generated candidate project name for the selected lane.");
+    if (!int.TryParse(candidatePort, out var parsedPort) || parsedPort is < 1024 or > 65535 || IsProtectedPort(parsedPort))
+        throw new ArgumentException("--candidate-port must be a non-protected localhost port.");
     var root = FindRepositoryRoot();
-    var client = Path.Combine(root, "src", "Articulate.Web", "Client");
-
-    if (candidateProject is not null && candidatePort is not null)
-    {
-        var lane = lanes[0];
-        if (!Regex.IsMatch(candidateProject, $@"^(?:art_e2e_candidate|art_e2e_native)_{lane}_[a-f0-9]{{32}}$", RegexOptions.CultureInvariant))
-            throw new ArgumentException("--candidate-project must be a generated candidate project name for the selected lane.");
-        if (!int.TryParse(candidatePort, out var parsedPort) || parsedPort is < 1024 or > 65535 || IsProtectedPort(parsedPort))
-            throw new ArgumentException("--candidate-port must be a non-protected localhost port.");
-        await VerifyCandidate(root, candidateProject, parsedPort);
-    }
-
-    foreach (var lane in lanes)
-    {
-        var port = candidateProject is null ? lane == "v17" ? "19443" : "19444" : candidatePort!;
-        var exit = await RunPlaywright(root, lane, port, candidateProject);
-        if (exit != 0) return exit;
-    }
-    return 0;
+    await VerifyCandidate(root, candidateProject, parsedPort);
+    return await RunPlaywright(root, lane, candidatePort, candidateProject);
 }
 
 static async Task<int> RunPlaywright(string root, string lane, string port, string? candidate = null, IReadOnlyDictionary<string, string>? environment = null)
@@ -109,8 +90,8 @@ static async Task<int> RunFresh(Options options)
     options.Validate("fresh", "lane");
     var lanes = options.Get("lane", "all") switch
     {
-        "v17" => new[] { "v17" }, "v18" => new[] { "v18" }, "all" => new[] { "v17", "v18" },
-        var lane => throw new ArgumentException($"--lane must be v17, v18 or all (got '{lane}').")
+        "v17" => new[] { "v17" }, "v18" => new[] { "v18" }, "v19" => new[] { "v19" }, "all" => new[] { "v17", "v18", "v19" },
+        var lane => throw new ArgumentException($"--lane must be v17, v18, v19 or all (got '{lane}').")
     };
     var root = FindRepositoryRoot();
     var dotnet = Environment.GetEnvironmentVariable("DOTNET_BIN") ?? "dotnet";
@@ -122,6 +103,10 @@ static async Task<int> RunFresh(Options options)
             .Where(file => Regex.IsMatch(Path.GetFileName(file), @"^Articulate\.[0-9]", RegexOptions.CultureInvariant)).ToArray();
         if (main.Length != 1) throw new InvalidOperationException($"Expected exactly one main package in {packages}.");
         var version = Path.GetFileName(main[0])["Articulate.".Length..^".nupkg".Length];
+        var builtFrom = Regex.Match(version, @"[.-]g([0-9a-f]{7,})$", RegexOptions.CultureInvariant).Groups[1].Value;
+        var head = (await Capture("git", new[] { "rev-parse", "HEAD" }, root)).Trim();
+        if (builtFrom.Length > 0 && !head.StartsWith(builtFrom, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException($"build/Release/{lane} holds packages built from commit {builtFrom}, but you have {head[..10]} checked out, so E2E would test old code. Rebuild: dotnet run --file build/build.cs -- build --lane {lane} --sample");
         var webProject = Path.Combine(root, "src", "Articulate.Web", "Articulate.Web.csproj");
         var cms = (await Capture(dotnet, new[] { "msbuild", webProject, "-getProperty:UmbracoCmsPackageVersion", $"-p:ArticulatePackageLane={lane}", "-nodeReuse:false" }, root)).Trim();
         if (string.IsNullOrWhiteSpace(cms)) throw new InvalidOperationException("The lane CMS version is missing.");
@@ -263,7 +248,7 @@ static async Task<int> RunFresh(Options options)
                 await StopHost(preparedHost);
             }
             var hash = Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(main[0])));
-            Console.WriteLine($"Native candidate receipt: lane={lane} package={Path.GetFileName(main[0])} sha256={hash} cms={cms} candidate={candidate} pid={host!.Value.Process.Id} url={url} package-restore=exact-archives indexing=owned-external-key");
+            Console.WriteLine($"Native candidate receipt: lane={lane} package={Path.GetFileName(main[0])} sha256={hash} cms={cms} candidate={candidate} pid={host!.Value.Process.Id} url={url} package-restore=exact-archives indexing=owned");
             var exit = await RunPlaywright(root, lane, port.ToString(), candidate, environment);
             if (exit != 0)
             {
@@ -374,15 +359,13 @@ static async Task<string> Capture(string file, IEnumerable<string> args, string 
 static async Task<int> ShowReport(Options options)
 {
     options.Validate("report", "lane");
-    var lane = options.Get("lane") ?? throw new ArgumentException("report requires --lane v17 or v18.");
-    if (lane is not ("v17" or "v18")) throw new ArgumentException("--lane must be v17 or v18.");
+    var lane = options.Get("lane") ?? throw new ArgumentException("report requires --lane v17, v18 or v19.");
+    if (lane is not ("v17" or "v18" or "v19")) throw new ArgumentException("--lane must be v17, v18 or v19.");
     var root = FindRepositoryRoot();
     var client = Path.Combine(root, "src", "Articulate.Web", "Client");
-    var report = Path.Combine(client, $"e2e-report-{lane}");
-    if (!File.Exists(Path.Combine(report, "index.html")))
-        report = Directory.EnumerateDirectories(client, $"e2e-report-art_e2e_*_{lane}_*").Where(d => File.Exists(Path.Combine(d, "index.html")))
-            .OrderByDescending(Directory.GetLastWriteTimeUtc).FirstOrDefault() ?? report;
-    RequireFile(Path.Combine(report, "index.html"), $"No {lane} HTML report exists (manual or fresh/candidate) under '{client}'. Run 'e2e --lane {lane}' or 'fresh --lane {lane}' first.");
+    var report = Directory.EnumerateDirectories(client, $"e2e-report-art_e2e_*_{lane}_*").Where(d => File.Exists(Path.Combine(d, "index.html")))
+        .OrderByDescending(Directory.GetLastWriteTimeUtc).FirstOrDefault()
+        ?? throw new FileNotFoundException($"No {lane} HTML report exists under '{client}'. Run 'fresh --lane {lane}' first.");
     var cli = Path.Combine(client, "node_modules", "@playwright", "test", "cli.js");
     RequireFile(cli, "Playwright is not installed. Install the Client dependencies first (see src/Articulate.Web/Client/e2e/README.md).");
 
@@ -401,11 +384,11 @@ static async Task<int> ShowReport(Options options)
     return process.ExitCode;
 }
 
-static bool IsProtectedPort(int port) => port is 18443 or 18444 or 19443 or 19444;
+static bool IsProtectedPort(int port) => port is 18443 or 18444 or 18445;
 
 static int FindFreePort()
 {
-    // shortcut: port can be taken between probe and bind (TOCTOU); acceptable for single-runner CI
+    // note: port can be taken between probe and bind (TOCTOU); acceptable for single-runner CI
     using var listener = new TcpListener(IPAddress.Loopback, 0);
     listener.Start();
     return ((IPEndPoint)listener.LocalEndpoint).Port;
