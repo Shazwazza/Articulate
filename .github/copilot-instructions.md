@@ -1,28 +1,29 @@
 # Articulate - Copilot instructions
 
-Articulate is an Umbraco blog engine. One codebase builds two NuGet package lanes on .NET 10: `v17` (Articulate 7.x, Umbraco 17) and `v18` (Articulate 8.x, Umbraco 18).
+Articulate is an Umbraco blog engine. One codebase builds three NuGet package lanes: `v17` (Articulate 7.x, Umbraco 17) and `v18` (Articulate 8.x, Umbraco 18) on .NET 10, and `v19` (Articulate 9.x, Umbraco 19) on .NET 11.
 
 ## Guardrails
 
 - Branch from and open PRs against `develop`. `main` is stale; don't target or push it. Use conventional commit titles, e.g. `fix(routing): ...`, `chore(deps): ...`.
 - Never push tags, publish packages, approve deployments or publish GitHub releases unless Shannon asks. Releases follow the `cut-release` skill.
-- Every change must work in both lanes. Lane-specific C# uses `#if UMBRACO_18_OR_GREATER`; MSBuild uses `$(ArticulatePackageLane)`. Build and test both lanes.
-- Back Office client source lives in `src/Articulate.Web/Client/common/`. CI fails if files are added under `Client/v17/src` or `Client/v18/src`.
-- Packable projects use NuGet lock files and CI restores in locked mode. After any package, project reference or `Directory.Packages.props` change, run `build --update-locks` and commit all four `packages.v1*.lock.json` files.
+- Every change must work in every lane. Lane-specific C# uses `#if UMBRACO_18_OR_GREATER` and `#if UMBRACO_19_OR_GREATER`; MSBuild uses `$(ArticulatePackageLane)`. Build and test every lane.
+- Back Office client source lives in `src/Articulate.Web/Client/common/`. CI fails if files are added under `Client/<lane>/src`.
+- Packable projects use NuGet lock files and CI restores in locked mode. After any package, project reference or `Directory.Packages.props` change, run `build --update-locks` and commit all six `packages.<lane>.lock.json` files.
 - Don't hand-edit generated files: `Client/common/src/api/**/*.gen.ts` (see BUILD.md "Client API generation"), `.github/workflows/*.lock.yml` (`gh aw compile`), theme and editor `dist/` bundles (gitignored).
-- Don't change `version.json` or `version-v18.txt` outside a release.
+- Don't change `version.json`, `version-v18.txt` or `version-v19.txt` outside a release.
 - The build enforces nullable warnings as errors, code style and StyleCop (one top-level type per file). Fix warnings; don't suppress them without a reason.
-- Never point E2E or Docker commands at the `art_v17` or `art_v18` sites.
+- Never point E2E or Docker commands at the `art_<lane>` sites.
 - The first `build.cs site` run writes a generated `Imaging:HMACSecretKey` into `src/Articulate.Tests.Website/appsettings.json`. Never commit it.
 
 ## Build and test
 
-Needs the .NET 10 SDK (`global.json`), Node 24, pnpm 11.19.0 and the `nbgv` global tool. Run from the repo root:
+Needs the .NET 10 SDK (`global.json`), the .NET 11 SDK for v19, Node 24, pnpm 11.19.0 and the `nbgv` global tool. Run from the repo root:
 
 ```sh
 # Fast loop: build + unit tests, no client (about 30s per lane)
 dotnet run --file build/build.cs -- build --configuration Debug --tests --client false --sample false
 dotnet run --file build/build.cs -- build --lane v18 --configuration Debug --tests --client false --sample false
+dotnet run --file build/build.cs -- build --lane v19 --configuration Debug --tests --client false --sample false
 # Back Office client: install, type-check, build, lint
 dotnet run --file build/build.cs -- client --lane v17
 # Release packages + package checks, as CI does

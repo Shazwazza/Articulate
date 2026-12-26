@@ -1,11 +1,11 @@
 ---
 name: cut-release
-description: Cut an Articulate release - set the patch or RTM versions, tag `v<v17 version>`, let CI build both lanes, draft the GitHub release notes and hand NuGet approval to Shannon. Use when asked to release, tag, ship or publish a new Articulate version, or to write release notes for one.
+description: Cut an Articulate release - set the patch or RTM versions, tag `v<v17 version>`, let CI build every lane, draft the GitHub release notes and hand NuGet approval to Shannon. Use when asked to release, tag, ship or publish a new Articulate version, or to write release notes for one.
 ---
 
 # Releasing Articulate
 
-One tag ships both lanes. The tag is named after the v17 version (`v7.0.3` builds Articulate 7.0.3 for Umbraco 17 and 8.0.3 for Umbraco 18). Pushing a `v*` tag runs `.github/workflows/build.yml`, which always runs E2E for tags and then waits for approval in the protected `myget` and `nuget` environments.
+One tag ships every lane. The tag is named after the v17 version (`v7.0.3` builds Articulate 7.0.3 for Umbraco 17 and 8.0.3 for Umbraco 18). The `v19` lane (Articulate 9.x, Umbraco 19) ships from the same tag, at the version in `version-v19.txt`. Pushing a `v*` tag runs `.github/workflows/build.yml`, which always runs E2E for tags and then waits for approval in the protected `myget` and `nuget` environments.
 
 Pushing a tag, approving a deployment and publishing a GitHub release are irreversible or public. Do each one only after Shannon confirms it in this session. Push only the tag - never `develop` or `main`.
 
@@ -18,7 +18,7 @@ git log --oneline <last-tag>..origin/develop
 ```
 
 - Confirm the latest `build.yml` run on `develop` passed: `gh run list -R Shazwazza/Articulate -w build.yml -b develop -L 3`.
-- Pick the versions. A patch bumps both lanes' patch numbers (7.0.3 and 8.0.3 -> 7.0.4 and 8.0.4). For a minor or major RTM, ask Shannon.
+- Pick the versions. A patch bumps each lane's patch number (7.0.3 and 8.0.3 -> 7.0.4 and 8.0.4). For a minor or major RTM, ask Shannon.
 - Read the Umbraco floors at that commit from `Directory.Packages.props` (`UmbracoCmsPackageVersion` for each lane).
 
 ## 2. Create the release commit and tag (local only)
@@ -33,6 +33,7 @@ Edit these files:
 
 - `version.json` - set `"version"` to the v17 version, e.g. `7.0.4`.
 - `version-v18.txt` - set it to the v18 version, e.g. `8.0.4`.
+- `version-v19.txt` - set it to the v19 version, e.g. `9.0.0`.
 - `README.md` - update both install lines under "Umbraco 17 and 18 (.NET 10)" with the new versions and floors, e.g. `- Umbraco 17.8.3 through 17.x: \`dotnet add package Articulate --version 7.0.4\``.
 - `umbraco-marketplace-readme.md` - if the Umbraco floors changed, update "Minimum requirements". This file is packed into the NuGet package as its README, so it has to be right in the release commit.
 

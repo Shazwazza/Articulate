@@ -7,10 +7,14 @@ scripts:
     command: dotnet run --file build/build.cs -- build --configuration Debug --tests --client false --sample false
   - name: Test v18
     command: dotnet run --file build/build.cs -- build --lane v18 --configuration Debug --tests --client false --sample false
+  - name: Test v19 (needs the .NET 11 SDK)
+    command: dotnet run --file build/build.cs -- build --lane v19 --configuration Debug --tests --client false --sample false
   - name: Client checks v17
     command: dotnet run --file build/build.cs -- client --lane v17
   - name: Client checks v18
     command: dotnet run --file build/build.cs -- client --lane v18
+  - name: Client checks v19
+    command: dotnet run --file build/build.cs -- client --lane v19
   - name: Run test site v17
     command: dotnet run --file build/build.cs -- site --lane v17
   - name: Build v18 with the Back Office client (run before the v18 site)

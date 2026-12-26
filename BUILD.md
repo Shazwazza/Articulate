@@ -63,7 +63,7 @@ Repository defaults in `.actrc` provide the runner image, parallel lane jobs, cl
 
 ## Package lanes
 
-`v17` ships Articulate 7 for Umbraco 17, `v18` ships Articulate 8 for Umbraco 18, and `v19` ships Articulate 9 for Umbraco 19 on `net11.0` (the others target `net10.0`). Umbraco floors are in `Directory.Packages.props`. The lanes produce separate NuGet packages because their Umbraco extension points are not binary-compatible.
+See the [lane table](CONTRIBUTING.md#package-lanes) for the Articulate and Umbraco version of each lane. Umbraco floors are in `Directory.Packages.props`. The lanes produce separate NuGet packages because their Umbraco extension points are not binary-compatible.
 
 ## Updating branches
 
