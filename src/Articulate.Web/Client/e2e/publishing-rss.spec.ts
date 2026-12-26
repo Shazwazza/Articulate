@@ -978,7 +978,7 @@ test('public search redirects page one canonically and never carries a reserved 
     const redirect = await request.fetch(`/${searchValue}/?term=${encodeURIComponent(term)}&indexName=${indexName}&p=1`, { maxRedirects: 0 });
     expect(redirect.status(), `p=1 with ${indexName} uses the controller canonical redirect`).toBe(302);
     const location = new URL(required(redirect.headers().location, 'redirect location'), required(baseURL, 'configured isolated base URL'));
-    expect(location.pathname, 'redirect targets the published root URL').toBe(rootPath);
+    expect(location.pathname, 'redirect targets the search URL').toBe(`${rootPath.replace(/\/$/, '')}/${searchValue}`);
     expect(location.searchParams.get('term'), 'redirect keeps the term').toBe(term);
     expect(location.searchParams.has('p'), 'redirect drops page one').toBe(false);
     expect(location.searchParams.get('indexName'), `${indexName} never reaches the canonical search`).not.toBe(indexName);
