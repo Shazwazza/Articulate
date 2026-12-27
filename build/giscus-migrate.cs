@@ -43,7 +43,7 @@ const string ListQuery = """
 
 if (args.Length == 0 || args[0] is "-h" or "--help") { Help(); return 0; }
 
-string? file = null, repo = null, repoId = null, categoryId = null, titleSuffix = null, site = null, mapping = "title";
+string? file = null, repo = null, repoId = null, categoryId = null, titleSuffix = null, mapping = "pathname";
 bool go = false;
 for (var i = 0; i < args.Length; i++)
 {
@@ -55,7 +55,6 @@ for (var i = 0; i < args.Length; i++)
         case "--category-id": categoryId = args[++i]; break;
         case "--title-suffix": titleSuffix = args[++i]; break;
         case "--mapping": mapping = args[++i]; break;
-        case "--site": site = args[++i].TrimEnd('/'); break;
         default:
             if (args[i].StartsWith('-'))
             {
@@ -80,14 +79,9 @@ if (mapping is not ("title" or "pathname"))
     Console.Error.WriteLine("--mapping must be 'title' or 'pathname'.");
     return 1;
 }
-if (mapping == "pathname" && site is null)
-{
-    Console.Error.WriteLine("--mapping pathname requires --site <origin>.");
-    return 1;
-}
 if (mapping == "pathname" && titleSuffix is not null)
 {
-    Console.Error.WriteLine("--title-suffix cannot be used with --mapping pathname.");
+    Console.Error.WriteLine("--title-suffix only works with --mapping title.");
     return 1;
 }
 if (go && (repo is null || repoId is null || categoryId is null))
@@ -103,7 +97,9 @@ var posts = xml
     .Select(item => new
     {
         Title = (string?)item.Element("title") ?? "",
+        Url = GetPostUrl((string?)item.Element("link")),
         Comments = item.Elements(XName.Get("comment", WpNamespace))
+            .Where(c => (string?)c.Element(XName.Get("comment_approved", WpNamespace)) is null or "1") // never publish moderated comments
             .Select(c => new
             {
                 Date = ((string?)c.Element(XName.Get("comment_date_gmt", WpNamespace)))?.Trim() ?? "",
@@ -121,29 +117,10 @@ var totalComments = posts.Sum(p => p.Comments.Count);
 Console.WriteLine($"posts: {posts.Count}, comments: {totalComments}");
 Console.WriteLine($"mode: {(go ? "LIVE (gh api graphql)" : "DRY RUN (no calls)")}\n");
 
-// --- optional URL map from a live site's Delivery API (title -> route path) ---
-Dictionary<string, string>? urlMap = null;
-if (site is not null)
+if (mapping == "pathname" && posts.FirstOrDefault(p => p.Url is null) is { } unpublished)
 {
-    Console.WriteLine($"Fetching published routes from {site} …");
-    using var handler = new HttpClientHandler();
-    if (new Uri(site).HostNameType == UriHostNameType.Dns &&
-        (site.Contains("localhost") || site.Contains("127.0.0.1")))
-    {
-        handler.ServerCertificateCustomValidationCallback = (_, _, _, _) => true; // dev stacks use untrusted certs
-    }
-
-    using var client = new HttpClient(handler);
-    var json = await client.GetStringAsync($"{site}/umbraco/delivery/api/v2/content?pageSize=100");
-    using var doc = JsonDocument.Parse(json);
-    urlMap = [];
-    foreach (var item in doc.RootElement.GetProperty("items").EnumerateArray())
-    {
-        var title = item.GetProperty("title").GetString();
-        var path = item.GetProperty("route").GetProperty("path").GetString();
-        if (title is not null && path is not null) urlMap[title] = path;
-    }
-    Console.WriteLine($"url map: {urlMap.Count} published routes.\n");
+    Console.Error.WriteLine($"'{unpublished.Title}' has no URL in the export. Import again with publishing turned on, or use title mapping.");
+    return 1;
 }
 
 // --- resume support: skip finished discussions, continue partly-replied ones ---
@@ -170,19 +147,12 @@ if (go && repo is not null)
 // --- migrate ---
 foreach (var post in posts)
 {
-    var path = urlMap?.GetValueOrDefault(post.Title);
-    if (mapping == "pathname" && path is null)
-    {
-        Console.Error.WriteLine($"No published route found for '{post.Title}'.");
-        return 1;
-    }
-
-    var discussionTitle = mapping == "pathname" ? path! : post.Title + titleSuffix;
+    var discussionTitle = mapping == "pathname" ? GiscusPathname(post.Url!) : post.Title + titleSuffix;
     var found = existing.TryGetValue(discussionTitle, out var prior);
     if (found && prior.Replies >= post.Comments.Count) { Console.WriteLine($"• skip (exists): {post.Title}"); continue; }
 
     var body = $"Migrated comments for: **{post.Title}** ({post.Comments.Count} comment{(post.Comments.Count == 1 ? "" : "s")})";
-    if (path is not null) body += $"\n\nURL: {site}{path}";
+    if (post.Url is not null) body += $"\n\nURL: {post.Url}";
 
     Console.WriteLine($"• {discussionTitle}  [{post.Comments.Count} comments]");
     if (post.Comments.Count > 0)
@@ -239,20 +209,25 @@ static void Help()
           --repo <owner/name>  Target repository. Required with --go.
           --repo-id <id>       Repository GraphQL node id (giscus data-repo-id). Required with --go.
           --category-id <id>   Discussion category GraphQL node id (giscus data-category-id). Required with --go.
-          --mapping <mode>     Discussion key: title (default) or pathname.
-                               pathname requires --site and creates discussions titled with the route.
+          --mapping <mode>     Discussion key: pathname (default) or title. Must match giscus data-mapping.
+                               pathname uses the post URLs in the export.
           --title-suffix <s>   With title mapping, append this to each title so it matches the site's
                                "<post> - <blog>" page title.
-          --site <origin>      Fetch published routes from this origin's Delivery API. Required for
-                               pathname mapping; also adds each live URL to title-mapped discussions.
 
         Notes:
           - Dry run by default; nothing is created unless --go is passed.
-          - Author emails in the export are never read or migrated.
+          - Author emails in the export are never read or migrated. Unapproved comments are skipped.
           - Discussion comments are paced and retried to stay under GitHub's anti-spam limits;
             the run is resumable (finished discussions are skipped, partial ones continue).
         """);
 }
+
+static Uri? GetPostUrl(string? link)
+    => Uri.TryCreate(link?.Trim(), UriKind.Absolute, out var url) && (url.Scheme is "http" or "https") ? url : null;
+
+// Same search term giscus's client.js builds for data-mapping="pathname": no leading slash, no file extension.
+static string GiscusPathname(Uri url)
+    => url.AbsolutePath.Length < 2 ? "index" : System.Text.RegularExpressions.Regex.Replace(url.AbsolutePath[1..], @"\.\w+$", "");
 
 static string StripHtml(string html)
 {
