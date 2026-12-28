@@ -69,6 +69,10 @@ Each Articulate root expects these child nodes:
 
 Articulate makes sure those nodes exist when a root is created, and publishes them with the root when needed.
 
+## Markdown editor sign-in
+
+Each blog has its own Markdown editor at its own `/a-new/` URL, so every blog needs its own entry in the OpenIddict `RedirectUris` setting. Registering only one blog's editor URL makes sign-in fail on the others. See [Markdown editor authentication](../markdown-editor-authentication/#redirecturis).
+
 ## Related pages
 
 - [Configuration](../../reference/configuration/)

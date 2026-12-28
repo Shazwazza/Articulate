@@ -51,6 +51,7 @@ Notes:
 - Set `Enabled` to `true`.
 - The editor client is always `Public` and uses PKCE.
 - Don't set `ClientSecret`. Confidential clients are not supported by the browser editor.
+- The example is for one blog at the root of the site. If you run more than one blog, list the editor URL of each one - see [`RedirectUris`](#redirecturis).
 
 ## External login providers
 
@@ -66,14 +67,26 @@ When it's not set, Articulate picks the provider for you only if it's the only o
 
 ### `RedirectUris`
 
-Allowed callback URLs after a successful sign-in. Add one entry for each domain that serves the editor.
+Allowed callback URLs after a successful sign-in. The editor sends the full URL it is running on (without the query string, and always with a trailing slash) as the `redirect_uri`, and OpenIddict compares it with these entries exactly. Register one entry for every editor URL you use. Articulate adds a missing trailing slash to the entries for you.
 
-Articulate also trusts these domains as editor hosts. When you open the editor on one of them, it uses that domain for its API and sign-in URLs instead of `UmbracoApplicationUrl`.
+A site with several blogs needs one entry per blog, even on the same domain, because each blog has its own editor URL:
+
+```json
+"RedirectUris": [
+  "https://example.com/blog-a/a-new/",
+  "https://example.com/blog-b/a-new/"
+]
+```
+
+If only the first is registered, signing in at `/blog-b/a-new/` fails. A blog on a different domain needs its own entry too.
+
+Articulate also trusts the origin (scheme, host and port) of each entry as an editor host. When you open the editor on one of those origins, it uses that origin for its API and sign-in URLs instead of `UmbracoApplicationUrl`. This only chooses the host. It doesn't make other paths on that origin valid callbacks.
 
 ### `PostLogoutRedirectUris`
 
-Allowed final destinations after sign-out completes.
+Allowed final destinations after sign-out completes. These are matched exactly too.
 
+- When the editor signs out, it asks for the entry on its own origin if there is one, and otherwise the first valid entry. Add one entry for each domain that serves the editor. The site root, such as `https://example.com/`, is enough for each.
 - The sign-out endpoint is not a post-logout redirect URI.
 - If the editor requests a specific post-logout redirect URI, Umbraco honors it only when it appears in `PostLogoutRedirectUris`.
 
@@ -115,7 +128,7 @@ This gives Articulate a reliable absolute base URL for generating the editor and
 - A missing `ClientId`.
 - Enabling the client without any absolute `RedirectUris`.
 - Setting `ClientType` to `Confidential` or configuring `ClientSecret`. The browser editor needs a public client.
-- Opening the editor on a domain that isn't listed in `RedirectUris`.
+- Opening the editor at a URL that isn't listed in `RedirectUris`. Each editor URL needs its own entry, including each blog on a multi-blog site.
 - Adding a logout destination that isn't listed in `PostLogoutRedirectUris`.
 
 ## Advanced OpenIddict options

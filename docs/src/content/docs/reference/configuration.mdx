@@ -91,12 +91,18 @@ The `customRssFeedUrl` blog property only changes the URL the theme advertises. 
 
 ## Reading options
 
-Read options with the standard ASP.NET Core pattern:
+Read options with the standard ASP.NET Core pattern. In a Razor view, inject `IOptions<ArticulateOptions>` and read the value inside a code block:
 
-```csharp
+```razor
+@using Articulate.Options
+@using Microsoft.Extensions.Options
 @inject IOptions<ArticulateOptions> options
-var auto = options.Value.AutoGenerateExcerpt;
+@{
+    var auto = options.Value.AutoGenerateExcerpt;
+}
 ```
+
+The built-in theme layouts inject it the same way. In other code, take `IOptions<ArticulateOptions>` as a constructor parameter.
 
 ## Themes and comments
 

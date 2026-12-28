@@ -3,8 +3,6 @@ title: Comments
 description: Turn on Disqus or Giscus comments, and bring existing comments across when you import.
 ---
 
-import { Aside } from '@astrojs/starlight/components';
-
 Articulate supports Disqus and Giscus comments.
 
 ## Disqus
@@ -66,35 +64,39 @@ If Giscus is configured in `appsettings.json` and you import a file with comment
 
 [`build/giscus-migrate.cs`](https://github.com/Shazwazza/Articulate/blob/develop/build/giscus-migrate.cs) is an example command-line script. It is not part of the Articulate package or the Back Office, so treat it as a starting point and try it on a test repository first.
 
+#### Limitations
+
+Read these before you run it:
+
+- **It copies unapproved comments too.** The Disqus XML marks every comment with `<wp:comment_approved>` (`1` or `0`), but the script doesn't read it, and discussions in a public repository are public. Before a live run, delete every `<wp:comment>` that contains `<wp:comment_approved>0</wp:comment_approved>` from the XML file.
+- **Pathname mapping doesn't work with the script as it stands.** `--mapping pathname` needs `--site <origin>`, and the script then asks that site's Umbraco Delivery API for `/umbraco/delivery/api/v2/content?pageSize=100` and matches posts to the response using a `title` field. Delivery API items have a `name`, not a `title`, so the run stops with an error. It also reads a single page of results, and it ignores the post URLs that the export already holds in each `<link>`.
+- **Use title mapping instead.** The script matches discussions to posts by title, so set the site's Giscus `dataMapping` to `title`. That changes how Giscus finds the thread for every page, so discussions created earlier under pathname mapping stop matching. Posts with the same title can't be told apart.
+- **Keep `dataStrict` at `0`.** The script does not write the hash that strict matching needs.
+- The export file contains the commenters' email addresses. The script ignores them, but keep the file private.
+
 You need:
 
 - a clone of the Articulate repository and the .NET 10 SDK
 - the [GitHub CLI](https://cli.github.com/), signed in with access to the target repository
 - the Disqus XML file from the BlogML import
 
-Leave the Giscus `dataMapping` at `pathname`, which is Articulate's default, and `dataStrict` at `0`. The script does not write the hash that strict matching needs.
-
 Run the script without `--go` first. This prints the plan and changes nothing:
 
 ```shell
-dotnet run --file build/giscus-migrate.cs -- <DisqusXmlExport.xml> --mapping pathname
+dotnet run --file build/giscus-migrate.cs -- <DisqusXmlExport.xml> --title-suffix " - <Blog title>"
 ```
 
-Pathname mapping uses the post URLs in the export, so publish the posts as part of the import. Each printed path must match the path of the live post, without the leading slash.
+Each discussion is titled with the post title plus the suffix, and that must match the page title Giscus sees. The built-in themes use `Post title - Blog title`, so the suffix is ` - ` followed by your blog title. The dry run prints each title it would create and the first comment of each post.
 
 When the plan looks right, add the repository details and `--go`:
 
 ```shell
-dotnet run --file build/giscus-migrate.cs -- <DisqusXmlExport.xml> --mapping pathname --repo <owner/name> --repo-id <id> --category-id <id> --go
+dotnet run --file build/giscus-migrate.cs -- <DisqusXmlExport.xml> --title-suffix " - <Blog title>" --repo <owner/name> --repo-id <id> --category-id <id> --go
 ```
 
 What to expect:
 
-- It creates one discussion per post, and one top-level comment per approved comment. Reply threads are flattened, and unapproved comments are skipped.
+- It creates one discussion per post, and one top-level comment per comment in the file. Reply threads are flattened.
 - Every comment is posted from your GitHub account. The original author's name and date are added to the text.
 - Comments become plain text, so links and formatting are lost. Email addresses are not copied.
 - If it stops part way, run it again to continue. Comments are paced to stay under GitHub's limits, so large imports take a while.
-
-<Aside type="tip" title="Title mapping">
-  If your Giscus `dataMapping` is `title`, use `--title-suffix " - Blog Name"` instead of `--mapping pathname`. The post title plus the suffix must match the page title exactly. The built-in themes use `Post title - Blog title`. Posts with the same title can't be told apart, so prefer pathname mapping.
-</Aside>
