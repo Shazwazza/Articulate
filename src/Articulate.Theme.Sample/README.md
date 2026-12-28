@@ -37,9 +37,9 @@ This sample also uses normal Razor layout files (`_ViewStart.cshtml` and `_Layou
 
 `CommentsDisqus.cshtml` renders when post comments are enabled and a provider is configured. Disqus renders when the Articulate root has a valid `disqusShortname` value. Otherwise Giscus renders when the four `giscus*` properties on the root are set, or when the `Articulate:Comments:Giscus` appsettings section is fully configured. When both are configured, Disqus takes precedence. With no provider configured the partial renders nothing.
 
-See the wiki for the full theme guidance:
+See the [Articulate docs](https://shazwazza.github.io/Articulate/) for the full theme guidance:
 
-- [Creating Themes](https://github.com/Shazwazza/Articulate/wiki/Creating-a-theme)
-- [Theme File Structure](https://github.com/Shazwazza/Articulate/wiki/Theme-File-Structure)
+- [Creating a theme](https://shazwazza.github.io/Articulate/themes/creating-a-theme/)
+- [Theme file structure](https://shazwazza.github.io/Articulate/themes/theme-file-structure/)
 
 For local development in this repository, the sample theme is referenced by `Articulate.Tests.Website`.

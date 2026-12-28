@@ -1,0 +1,32 @@
+{
+  "name": "articulate-docs",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "description": "Documentation site for Articulate, the Umbraco blog engine",
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@11.19.0",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.3",
+    "@fontsource-variable/roboto-slab": "^5.3.1",
+    "@fontsource-variable/source-sans-3": "^5.3.2",
+    "astro": "^7.5.2",
+    "sharp": "^0.35.6",
+    "starlight-links-validator": "^0.27.2",
+    "starlight-versions": "^0.10.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  }
+}

@@ -1,0 +1,35 @@
+---
+title: What is Articulate?
+description: Articulate is a blog engine built on Umbraco. See what it does and where to start.
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Articulate is a blog engine that runs inside your Umbraco site. You install the NuGet package, start the site once, and you have a working blog with posts, categories, tags, authors, search and RSS. These docs cover installing it, choosing a theme and publishing content.
+
+## Features
+
+- Categories and tags
+- Themes and custom theme packages
+- Multiple archives and author profiles
+- Open Live Writer desktop publishing through MetaWeblog (supported, opt-in)
+- Responsive Markdown editor for browser, phone and tablet publishing
+- Disqus or Giscus comments
+- Search and customizable URLs
+- BlogML import and export
+- Customizable RSS feeds
+
+Articulate has different authoring clients for different jobs. The Umbraco Back Office is for full content management. The Markdown editor is a responsive browser client for quick posts. Open Live Writer is a desktop client for existing desktop workflows. See [Creating a blog post](../creating-a-blog-post/) for how to choose.
+
+## Which version do I need?
+
+Match the Articulate major version to your Umbraco major version. Articulate 8.x is for Umbraco 18 and 7.x is for Umbraco 17. The [installation guide](../installation/) has the full compatibility table, including the older 6.x and 5.x lines.
+
+## Where to go next
+
+<CardGrid>
+  <LinkCard title="Install Articulate" description="Pick a version, add the package and check it in the Back Office." href="../installation/" />
+  <LinkCard title="Create a blog post" description="Use the Back Office, the Markdown editor or Open Live Writer." href="../creating-a-blog-post/" />
+  <LinkCard title="Choose a theme" description="Compare the four built-in themes." href="../../themes/installed-themes/" />
+  <LinkCard title="Configure it" description="The appsettings.json options most sites change." href="../../reference/configuration/" />
+</CardGrid>

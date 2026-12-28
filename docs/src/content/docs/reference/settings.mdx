@@ -1,0 +1,95 @@
+---
+title: Settings reference
+description: Every appsettings.json key and blog root node property Articulate reads, with defaults.
+---
+
+Articulate settings live in two places:
+
+- `appsettings.json`, for settings that affect the whole site.
+- Properties on the Articulate blog root node in Umbraco.
+
+This page lists the settings most sites change.
+
+## Appsettings keys
+
+### `Articulate`
+
+| Key                                              | Purpose                                                                          | Default                  |
+| ------------------------------------------------ | -------------------------------------------------------------------------------- | ------------------------ |
+| `AutoGenerateExcerpt`                            | Generate an excerpt when the post excerpt is empty.                              | `true`                   |
+| `MaxImportImageBytes`                            | Maximum image size after the request is received.                                | `10485760` (10 MB)       |
+| `BlogMlImportMaxXmlCharacters`                   | Maximum BlogML XML document characters.                                          | `10000000` (10 million)  |
+| `AllowedMediaHosts`                              | Hosts allowed for external image downloads.                                      | empty (downloads off)    |
+| `AllowUnsafeLocalExternalImageHostsInDevelopment` | Allow local and private hosts outside Production.                               | `false`                  |
+| `EnableMetaWeblog`                               | Turn on the supported, opt-in MetaWeblog and Open Live Writer desktop routes.    | `false` (restart after changing it) |
+
+See [Open Live Writer and MetaWeblog](../../guides/open-live-writer/) for setup and authentication details.
+
+### `Articulate:Comments:Giscus`
+
+- `DataRepo`, `DataRepoId`, `DataCategory`, `DataCategoryId` - the four values Giscus needs, from [giscus.app](https://giscus.app).
+- `DataMapping` - how Giscus matches a post to a discussion (default `pathname`).
+- `DataTheme` - a Giscus theme name or stylesheet URL (default empty, which uses the Articulate theme's `giscus.css`).
+- `AllowedCorsOrigins` - origins allowed to load the theme stylesheet (default `https://giscus.app`). Change it only when you host Giscus yourself.
+
+See [Comments](../../guides/comments/) for the other options and the per-blog override.
+
+### `Articulate:ManagementApi:OpenIddict:Client`
+
+Required for the standalone Markdown editor. See [Markdown editor authentication](../../guides/markdown-editor-authentication/).
+
+### Related Umbraco keys
+
+- `Umbraco:CMS:WebRouting:UmbracoApplicationUrl`
+- `Umbraco:CMS:Runtime:Mode`
+- `Umbraco:CMS:Website:OutputCache:Enabled` - also turns on [output caching](../configuration/#output-caching) for RSS, tag and category pages.
+
+## Blog root node settings
+
+These are properties on the Articulate content node in the Back Office. The defaults come from the bundled starter content and the Back Office property-value presets.
+
+### Starter content defaults
+
+| Property            | Starter value |
+| ------------------- | ------------- |
+| `theme`             | `VAPOR`       |
+| `pageSize`          | `10`          |
+| `categoriesUrlName` | `categories`  |
+| `tagsUrlName`       | `tags`        |
+| `searchUrlName`     | `search`      |
+| `redirectArchive`   | on            |
+| `extractFirstImage` | on            |
+
+### All settings
+
+- `categoriesUrlName`, `tagsUrlName`, `searchUrlName` - URL segments. Clear one to turn that route off.
+- `redirectArchive` - controls the archive and list duplicate page redirect (not the authors directory).
+- `extractFirstImage` - use the first image in a post as the post image.
+- `blogTitle`, `blogDescription` - the blog title and description (header and meta tags).
+- `blogLogo`, `blogBanner` - blog logo and banner images.
+- `customRssFeedUrl` - override URL for the blog RSS feed.
+- `googleAnalyticsId` - Google Analytics tracking ID.
+- `disqusShortname` - Disqus short name for the comment integration.
+- `giscusRepo`, `giscusRepoId`, `giscusCategory`, `giscusCategoryId` - Giscus per-blog override. All four or none. See [Comments](../../guides/comments/).
+
+## Where should I configure a setting?
+
+| Configure in `appsettings.json`                  | Configure on the blog root node            |
+| ------------------------------------------------ | ------------------------------------------ |
+| Excerpt generation behavior                      | Selected theme                             |
+| Import size limits                               | Paging and URL naming                      |
+| External image safety overrides                  | Archive redirect behavior                  |
+| Markdown editor authentication                   | First-image extraction behavior            |
+| Absolute application URL and trusted media hosts | Blog title, description, logo and banner   |
+|                                                  | Custom RSS feed URL                        |
+|                                                  | Google Analytics tracking ID               |
+|                                                  | Disqus short name                          |
+|                                                  | Giscus per-blog override                   |
+
+## Related pages
+
+- [Configuration](../configuration/)
+- [Multi-blog and routing](../../guides/multi-blog-and-routing/)
+- [Markdown editor authentication](../../guides/markdown-editor-authentication/)
+- [Creating a blog post](../../getting-started/creating-a-blog-post/)
+- [Comments](../../guides/comments/)

@@ -1,0 +1,44 @@
+---
+title: Installation
+description: Install Articulate 5.x from NuGet on an Umbraco 13 site.
+slug: 5.x/getting-started/installation
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+Articulate 5.x is for Umbraco 13 on .NET 8. The newest 5.x release is 5.2.2.
+
+<Aside type="note" title="Package metadata is wider than the docs">
+  The 5.2.2 package targets .NET 6, 7 and 8 and depends on Umbraco 10.8.9 or later. These docs are written for Umbraco 13, which is the version the 5.x line is supported on.
+</Aside>
+
+## Install from NuGet
+
+Run this in the website project:
+
+```shell
+dotnet add package Articulate --version "5.*"
+```
+
+Start the site once. Articulate's package migration runs automatically on boot and creates the document types, data types and a starter blog.
+
+The starter blog is a `Blog` root node with an `Articles` archive (holding a `Welcome` post) and an `Authors` node with a sample author. Publish the blog root before you browse to it.
+
+## Create the blog manually
+
+If you prefer to set up the blog yourself:
+
+<Steps>
+  1. Install the Articulate package.
+  2. Create an `Articulate` node in the Umbraco content tree.
+  3. Publish the blog root and its child nodes.
+</Steps>
+
+The **Articulate Authors** and **Articulate Archive** document types need **List view**. Articulate sets this when it installs. If either node doesn't show its children as a list, check the two document types under **Settings > Document Types**.
+
+## Next steps
+
+* [Find your way around the Back Office](../../guides/back-office/)
+* [Create your first blog post](../creating-a-blog-post/)
+* [Choose or copy a theme](../../themes/installed-themes/)
+* [Move to a current Articulate release](../../../guides/upgrading/)

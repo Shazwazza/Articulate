@@ -1,0 +1,58 @@
+{
+  "sidebar": [
+    {
+      "label": "Getting started",
+      "items": [
+        "index",
+        "getting-started/installation",
+        "getting-started/creating-a-blog-post"
+      ]
+    },
+    {
+      "label": "Guides",
+      "items": [
+        "guides/back-office",
+        "guides/importing",
+        "guides/comments",
+        "guides/open-live-writer"
+      ]
+    },
+    {
+      "label": "Themes",
+      "items": [
+        "themes/installed-themes",
+        "themes/creating-a-theme"
+      ]
+    },
+    {
+      "label": "Reference",
+      "items": [
+        "reference/settings",
+        "reference/known-issues"
+      ]
+    },
+    {
+      "label": "Project",
+      "items": [
+        "project/about-these-docs",
+        {
+          "label": "Release notes",
+          "link": "https://github.com/Shazwazza/Articulate/releases",
+          "attrs": {
+            "target": "_blank",
+            "rel": "noopener"
+          }
+        },
+        {
+          "label": "Report an issue",
+          "link": "https://github.com/Shazwazza/Articulate/issues",
+          "attrs": {
+            "target": "_blank",
+            "rel": "noopener"
+          }
+        }
+      ]
+    }
+  ],
+  "excluded": []
+}

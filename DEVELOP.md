@@ -58,6 +58,25 @@ pnpm run build
 
 `pnpm run build` checks both lanes and rebuilds the built-in theme and Markdown editor assets.
 
+## Documentation Site
+
+The hosted docs live in `docs/` and are built with [Astro Starlight](https://starlight.astro.build/). `.github/workflows/docs.yml` publishes them to https://shazwazza.github.io/Articulate/ from `develop`; [BUILD.md](BUILD.md#docs-site-workflow) describes the workflow. `docs/` has its own `package.json` and `pnpm-lock.yaml`, separate from the Back Office client, and needs the same Node 24 and pnpm.
+
+From `docs`:
+
+```bash
+pnpm install
+pnpm run dev
+pnpm run build
+pnpm run preview
+```
+
+`pnpm run dev` serves the site at http://localhost:4321/Articulate/. `pnpm run build` type-checks, builds and fails on broken internal links, as CI does. Search only works in a built site, so use `pnpm run preview` after a build to try it.
+
+The files in `docs/src/content/docs/` are the latest docs (Articulate 8.x and 7.x). Archived versions live in `docs/src/content/docs/<version>/` with a sidebar in `docs/src/content/versions/<version>.json`, and show up in the version picker. Articulate 5.x for Umbraco 13 is the only archived version today, so fix mistakes there but don't add new features to it. Versions are listed in `docs/src/versions.ts`. See [`docs/README.md`](docs/README.md) for writing conventions, how to archive a new version and the brand assets.
+
+The site URL and base path come from `DOCS_SITE` and `DOCS_BASE` (defaulting to `https://shazwazza.github.io` and `/Articulate`), so a custom domain only needs those two values.
+
 ## Compatibility
 
 `ArticulatePackageLane` selects the package lane. `Directory.Build.props` defines `UMBRACO_18_OR_GREATER` for v18. The packages remain separate because the Umbraco extension points are not binary-compatible.
@@ -91,7 +110,7 @@ See [BUILD.md](BUILD.md) for build parameters, lane boundaries, lock files, API 
 
 ## Theme API reference
 
-The wiki covers theme creation and layout. The repository owns the complete theme API contracts and helper implementations:
+The [theme docs](https://shazwazza.github.io/Articulate/themes/creating-a-theme/) cover theme creation and layout. The repository owns the complete theme API contracts and helper implementations:
 
 - [`IMasterModel.cs`](src/Articulate/Models/IMasterModel.cs)
 - [`MasterModel.cs`](src/Articulate/Models/MasterModel.cs)

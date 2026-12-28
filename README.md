@@ -1,6 +1,7 @@
 # Articulate
 
 [![Articulate Build](https://github.com/Shazwazza/Articulate/actions/workflows/build.yml/badge.svg)](https://github.com/Shazwazza/Articulate/actions/workflows/build.yml)
+[![Articulate docs](https://img.shields.io/badge/docs-shazwazza.github.io%2FArticulate-BD5D5A)](https://shazwazza.github.io/Articulate/)
 
 ![Articulate](https://raw.githubusercontent.com/Shazwazza/Articulate/develop/assets/Logo.png?raw=true)
 
@@ -47,15 +48,17 @@ The RSS feeds and tag pages are output cached only when the site turns on Umbrac
 
 ## Documentation
 
-The [Articulate wiki](https://github.com/Shazwazza/Articulate/wiki) covers:
+The full documentation is at **[shazwazza.github.io/Articulate](https://shazwazza.github.io/Articulate/)**. It covers:
 
-- [Installation](https://github.com/Shazwazza/Articulate/wiki/Installation)
-- [Configuration](https://github.com/Shazwazza/Articulate/wiki/Configuration)
-- [Creating blog posts](https://github.com/Shazwazza/Articulate/wiki/Creating-a-blog-post)
-- [Themes](https://github.com/Shazwazza/Articulate/wiki/Themes)
-- [Markdown editor authentication](https://github.com/Shazwazza/Articulate/wiki/Markdown-Editor-Authentication)
-- [Importing](https://github.com/Shazwazza/Articulate/wiki/Importing)
-- [Upgrading](https://github.com/Shazwazza/Articulate/wiki/Upgrading)
+- [Installation](https://shazwazza.github.io/Articulate/getting-started/installation/)
+- [Creating blog posts](https://shazwazza.github.io/Articulate/getting-started/creating-a-blog-post/)
+- [Configuration](https://shazwazza.github.io/Articulate/reference/configuration/)
+- [Themes](https://shazwazza.github.io/Articulate/themes/installed-themes/)
+- [Markdown editor authentication](https://shazwazza.github.io/Articulate/guides/markdown-editor-authentication/)
+- [Importing](https://shazwazza.github.io/Articulate/guides/importing/)
+- [Upgrading](https://shazwazza.github.io/Articulate/guides/upgrading/)
+
+Articulate 5.x for Umbraco 13 has its own [documentation set](https://shazwazza.github.io/Articulate/5.x/). The docs source is in the [`docs` folder](docs/) and is published from `develop`.
 
 ## Issues and discussions
 

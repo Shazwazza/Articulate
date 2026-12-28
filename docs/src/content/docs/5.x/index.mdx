@@ -1,0 +1,37 @@
+---
+title: Articulate 5.x documentation
+description: Documentation for Articulate 5.x, the maintenance line for Umbraco 13.
+slug: 5.x
+---
+
+import { Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+Articulate 5.x is the maintenance line for **Umbraco 13** (.NET 8). Umbraco 13 security support ended in December 2025 and the version reaches end of life in December 2026, so plan to move to a current Articulate release before then.
+
+<Aside type="note" title="Looking for the current docs?">
+  Articulate 8.x (Umbraco 18) and 7.x (Umbraco 17) are documented in the [latest docs](../). The [upgrading guide](../guides/upgrading/) covers the move from 5.x.
+</Aside>
+
+## What 5.x includes
+
+* Categories, tags, author profiles and multiple archives
+* Four built-in themes, plus copying a theme to make your own
+* A responsive Markdown editor at `/a-new` for browser, phone and tablet publishing
+* Open Live Writer desktop publishing through MetaWeblog
+* Disqus comments
+* Search, customizable URL names and customizable RSS feeds
+* BlogML import and export, including Disqus comment export
+
+Articulate 5.x is simpler to configure than later versions. It has no `Articulate` section in `appsettings.json`, no Giscus comments, no OAuth setup for the Markdown editor and no switch for MetaWeblog. Those arrived in later releases.
+
+## Where to go next
+
+<CardGrid>
+  <LinkCard title="Install Articulate" description="Add the 5.x package and check it in the Back Office." href="getting-started/installation/" />
+
+  <LinkCard title="The Umbraco 13 Back Office" description="Find the Articulate dashboard and the blog structure." href="guides/back-office/" />
+
+  <LinkCard title="Create a blog post" description="Use the Back Office, the Markdown editor or Open Live Writer." href="getting-started/creating-a-blog-post/" />
+
+  <LinkCard title="Choose a theme" description="Compare the four built-in themes." href="themes/installed-themes/" />
+</CardGrid>

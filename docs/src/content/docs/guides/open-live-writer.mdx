@@ -1,0 +1,115 @@
+---
+title: Open Live Writer and MetaWeblog
+description: Connect Open Live Writer to Articulate through the MetaWeblog endpoint, and what to know about its authentication.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Articulate supports [Open Live Writer](https://openlivewriter.com/) as a desktop publishing client through the older MetaWeblog XML-RPC protocol. It's still useful when authors prefer a desktop editor or an existing desktop publishing workflow needs to keep working.
+
+<Aside type="caution" title="Disabled by default">
+  The integration is supported but off by default. MetaWeblog requests carry a username and password for direct validation. The endpoint does not use the browser-based Back Office OAuth and 2FA flow. Keep it disabled unless a desktop workflow needs it.
+</Aside>
+
+To turn it on, set `Articulate:EnableMetaWeblog` to `true` and restart the application before connecting a client:
+
+```json
+{
+  "Articulate": {
+    "EnableMetaWeblog": true
+  }
+}
+```
+
+When it's disabled, the MetaWeblog, RSD and Open Live Writer discovery routes return `404`, and the built-in themes don't advertise them in their HTML metadata.
+
+## Project status
+
+The established stable Windows release, **0.6.2.0** from **23 May 2017** (Windows, .NET Framework 4.6.1), is no longer maintained. It still works with Articulate's MetaWeblog endpoint. The [Open Live Writer releases](https://github.com/OpenLiveWriter/OpenLiveWriter/releases) page lists the stable Windows client and newer Windows and macOS ports. The newer ports are pre-releases, so test the client and publishing flow before using one for production publishing.
+
+"Older" describes the MetaWeblog protocol and integration style here, not an unsupported Articulate feature. Articulate keeps the integration available for desktop workflows, but its direct credential model is separate from modern Back Office authentication.
+
+## Summary
+
+Open Live Writer is Articulate's desktop authoring path. It connects through the blog root URL and the MetaWeblog API exposed under that blog. Use the [Markdown editor](../markdown-editor-authentication/) instead when you need a responsive browser client or the modern Back Office authentication flow.
+
+Articulate exposes these discovery routes:
+
+- `{blog-root}/rsd/{id}`
+- `{blog-root}/wlwmanifest/{id}`
+- `{blog-root}/metaweblog/{id}`
+
+For a blog rooted at `https://example.com/blog/` with Articulate root node id `1234`:
+
+```text
+https://example.com/blog/rsd/1234
+https://example.com/blog/wlwmanifest/1234
+https://example.com/blog/metaweblog/1234
+```
+
+## Connect Open Live Writer to Articulate
+
+1. Publish your Articulate blog root and confirm the machine running Open Live Writer can reach it.
+2. Start with the public blog root URL, for example `https://example.com/blog/`.
+3. In Open Live Writer, add a blog account and enter the Articulate blog URL when prompted.
+4. Sign in with your Umbraco Back Office username and password.
+5. Let Open Live Writer try discovery first.
+
+When discovery succeeds, Open Live Writer uses the RSD document and the WLW manifest to find the MetaWeblog endpoint.
+
+![Open Live Writer blog options connected to Articulate](../../../assets/images/openlivewriter.png)
+
+## If automatic discovery doesn't work
+
+Some setups don't expose the discovery metadata clearly enough for the client, usually because the active theme doesn't render the relevant link tags.
+
+In that case, use the MetaWeblog endpoint directly:
+
+```text
+{blog-root}/metaweblog/{id}
+```
+
+If you configure the endpoint manually, you need:
+
+- The public blog root URL.
+- The Articulate root node id.
+- A valid Umbraco Back Office username and the matching password.
+
+## Where the endpoint information comes from
+
+Articulate publishes:
+
+- An RSD document at `rsd/{id}`.
+- A Windows Live Writer manifest at `wlwmanifest/{id}`.
+- The XML-RPC MetaWeblog endpoint at `metaweblog/{id}`.
+
+The RSD document advertises the MetaWeblog endpoint for the current Articulate root.
+
+## Authentication
+
+MetaWeblog requests carry an Umbraco username and password. Articulate validates those credentials directly and checks the user's permission to create or edit the target blog content. This endpoint does not use the browser-based Back Office OAuth flow or run an interactive 2FA challenge.
+
+Use the Markdown editor when the site requires modern Back Office authentication or when authors need to publish from a phone or tablet. Keep MetaWeblog traffic on HTTPS.
+
+## Content safety and request limits
+
+MetaWeblog rich text goes through Umbraco's HTML sanitizer before it's saved. By default that sanitizer does nothing. See [HTML sanitizing](../../reference/configuration/#html-sanitizing).
+
+When Articulate reads rich text back for MetaWeblog responses, it normalizes modern Umbraco rich-text JSON to markup first, so clients never see serialized editor payloads.
+
+MetaWeblog media object images are validated and capped by `Articulate:MaxImportImageBytes`.
+
+The MetaWeblog XML-RPC request body size is controlled by the host's ASP.NET Core, Kestrel, IIS and Umbraco request-size limits. See [Importing and exporting](../importing/#upload-and-request-limits) for how to keep those aligned.
+
+## Troubleshooting checklist
+
+- The blog root URL is correct.
+- The site is reachable from the client machine.
+- HTTPS, a reverse proxy or a local development certificate isn't blocking the client.
+- The Articulate root node id is correct, if you entered the endpoint manually.
+- The Umbraco user credentials are valid.
+- `Articulate:EnableMetaWeblog` is `true` and the application was restarted.
+
+If you use a custom theme, keep the weblog discovery metadata in it so Open Live Writer can discover the endpoint.
+
+See also [Creating a blog post](../../getting-started/creating-a-blog-post/) and [Creating a theme](../../themes/creating-a-theme/).

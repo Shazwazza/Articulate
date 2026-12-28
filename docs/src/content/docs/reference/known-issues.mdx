@@ -1,0 +1,29 @@
+---
+title: Known issues
+description: Current limitations in supported Articulate versions and how to work around them.
+---
+
+Current limitations in supported Articulate versions. To report something else, open an [issue](https://github.com/Shazwazza/Articulate/issues).
+
+## Importing and exporting
+
+- **Rich-text blocks are not exported.** BlogML only stores HTML, so block content is left out.
+- **Inline images are not copied.** The importer can save the first image attachment as the post image. Copy other media yourself and update the URLs.
+- **Comments are not imported.** Export them as Disqus XML instead. Giscus has no import feature, only an [example script](../../guides/comments/#caveats) in the repository.
+
+See [Importing and exporting](../../guides/importing/).
+
+## Publishing clients
+
+- **Refreshing the Markdown editor signs you out.** The sign-in is only kept while the page is open.
+- **Open Live Writer doesn't support 2FA or external logins.** MetaWeblog checks a username and password directly. Use the [Markdown editor](../../guides/markdown-editor-authentication/) instead.
+
+## Site output
+
+- **Cached pages can be out of date.** With Umbraco's website output cache on, RSS feeds can be up to 5 minutes old, and tag and category pages up to 1 minute. See [Output caching](../configuration/#output-caching).
+- **Some themes have no tag or category index.** With Phantom, Mini or a custom theme without `Tags.cshtml`, those index pages return `404`. See [Installed themes](../../themes/installed-themes/).
+- **HTML is not sanitized by default.** See [HTML sanitizing](../configuration/#html-sanitizing).
+
+## Upgrading
+
+- **TinyMCE must be installed before the first upgraded start.** Otherwise the rich text editor is switched to TipTap, and that step doesn't run again. See [Upgrading](../../guides/upgrading/#rich-text-editor-migration).

@@ -1,0 +1,57 @@
+---
+title: Installed themes
+description: The four themes that ship with Articulate and what each one supports.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+
+import vapor from '../../../assets/screenshots/theme-vapor.png';
+import material from '../../../assets/screenshots/theme-material.png';
+import phantom from '../../../assets/screenshots/theme-phantom.png';
+import mini from '../../../assets/screenshots/theme-mini.png';
+
+Articulate ships with several themes, each with a slightly different feature set. All themes are responsive.
+
+Disqus and Giscus comments are configuration-driven. See [Comments](../../guides/comments/). The bundled starter content uses the theme listed in the [settings reference](../../reference/settings/#blog-root-node-settings).
+
+## Feature comparison
+
+| Theme    | List page | Tag cloud | Search | Author pages |
+| -------- | :-------: | :-------: | :----: | :----------: |
+| Vapor    | Yes       | Yes       | Yes    | Yes          |
+| Material | Yes       | Yes       | Yes    | Yes          |
+| Phantom  | Yes       | No        | Yes    | Yes          |
+| Mini     | Yes       | No        | No     | Yes          |
+
+<Aside type="note">
+  Phantom and Mini have no `Tags.cshtml` view, so their tag and category index pages return `404`. Pages for a single tag or category still work.
+</Aside>
+
+## Vapor
+
+Vapor is a clean, simple theme originally created by [Seth Lilly](http://www.sethlilly.com/open-source/vapor/). It's the theme the starter content uses.
+
+<Image src={vapor} alt="Vapor theme: a centred header with the Articulate logo, a navigation bar with search, and a post teaser." widths={[480, 720, 960]} sizes="(min-width: 50rem) 46rem, 90vw" />
+
+## Material
+
+Material is based on Google's [Material Design Lite](https://getmdl.io/) and its [blog template](https://getmdl.io/templates/blog/index.html).
+
+<Image src={material} alt="Material theme: a grid of post cards with large cover photos over a misty forest background." widths={[480, 720, 960]} sizes="(min-width: 50rem) 46rem, 90vw" />
+
+## Phantom
+
+Phantom is based on the original Ghost theme, available at [github.com/Bartinger/phantom](https://github.com/Bartinger/phantom/). It's a simple, responsive theme.
+
+<Image src={phantom} alt="Phantom theme: a photo sidebar with the blog title and search, next to a list of posts." widths={[480, 720, 960]} sizes="(min-width: 50rem) 46rem, 90vw" />
+
+## Mini
+
+Mini is based on an older Ghost theme.
+
+<Image src={mini} alt="Mini theme: a narrow photo column with the blog title, next to dated posts with thin headings." widths={[480, 720, 960]} sizes="(min-width: 50rem) 46rem, 90vw" />
+
+## Make it yours
+
+Don't edit the built-in themes. Copy one and change the copy. See [Creating a theme](../creating-a-theme/).

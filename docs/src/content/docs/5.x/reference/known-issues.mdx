@@ -1,0 +1,25 @@
+---
+title: Known issues
+description: Limitations of Articulate 5.x and where later releases improved them.
+slug: 5.x/reference/known-issues
+---
+
+Limitations of Articulate 5.x. To report something else, open an [issue](https://github.com/Shazwazza/Articulate/issues).
+
+## Platform
+
+- **Umbraco 13 reaches end of life in December 2026.** Plan to move to a current Articulate release. See the [upgrading guide](../../../guides/upgrading/).
+
+## Importing and exporting
+
+- **BlogML comments are not imported.** Use **Export Disqus Xml** while importing instead. See [Importing and exporting](../../guides/importing/#comments).
+- **The importer has no host allow-list or size limits.** It downloads an external first-image attachment as it finds it, and it doesn't clean imported HTML. Import files from trusted sources only.
+
+## Publishing
+
+- **MetaWeblog can't be switched off.** The Open Live Writer endpoint is always available on a blog, and it uses a username and password rather than 2FA or external logins.
+
+## Themes
+
+- **Some themes have no tag or category index.** With Phantom, Mini or a custom theme without `Tags.cshtml`, those index pages return `404`. See [Installed themes](../../themes/installed-themes/).
+- **The Theme Options text shows the wrong folder.** It says copied themes go to `~/Views/Articulate`. They go to `~/Views/ArticulateThemes/<theme-name>`.

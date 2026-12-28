@@ -1,0 +1,106 @@
+---
+import { Image } from 'astro:assets';
+
+import vapor from '../assets/screenshots/theme-vapor.png';
+import material from '../assets/screenshots/theme-material.png';
+import phantom from '../assets/screenshots/theme-phantom.png';
+import mini from '../assets/screenshots/theme-mini.png';
+
+const themes = [
+  {
+    name: 'Vapor',
+    image: vapor,
+    alt: 'Vapor theme: a centred header with the Articulate logo, a navigation bar with search, and a post teaser.',
+    blurb: 'Clean and simple, set in a slab serif. The default theme.',
+  },
+  {
+    name: 'Material',
+    image: material,
+    alt: 'Material theme: a grid of post cards with large cover photos over a misty forest background.',
+    blurb: 'Card layout based on Material Design Lite.',
+  },
+  {
+    name: 'Phantom',
+    image: phantom,
+    alt: 'Phantom theme: a photo sidebar with the blog title and search, next to a list of posts.',
+    blurb: 'A photo sidebar beside the post list, based on a Ghost theme.',
+  },
+  {
+    name: 'Mini',
+    image: mini,
+    alt: 'Mini theme: a narrow photo column with the blog title, next to dated posts with thin headings.',
+    blurb: 'Light, minimal and quick to read.',
+  },
+];
+---
+
+<ul class="gallery">
+  {
+    themes.map((theme) => (
+      <li>
+        <figure>
+          <Image
+            src={theme.image}
+            alt={theme.alt}
+            widths={[360, 540, 720]}
+            sizes="(min-width: 50rem) 32rem, 90vw"
+            loading="lazy"
+          />
+          <figcaption>
+            <strong>{theme.name}</strong>
+            <span>{theme.blurb}</span>
+          </figcaption>
+        </figure>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .gallery {
+    list-style: none;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 50rem) {
+    .gallery {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  figure {
+    margin: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  figure :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top left;
+    border-radius: 0.5rem;
+    border: 1px solid var(--sl-color-hairline-light);
+    box-shadow: var(--sl-shadow-md);
+  }
+
+  figcaption {
+    display: grid;
+    gap: 0.125rem;
+    font-size: var(--sl-text-base);
+    color: var(--sl-color-gray-2);
+  }
+
+  figcaption strong {
+    font-family: var(--art-font-heading);
+    font-size: var(--sl-text-lg);
+    color: var(--sl-color-white);
+  }
+</style>

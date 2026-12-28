@@ -1,0 +1,64 @@
+---
+title: Theme file structure
+description: Where theme views and assets live in your site, and the standard views a theme can provide.
+---
+
+import { FileTree } from '@astrojs/starlight/components';
+
+Built-in themes ship with Articulate. When you customize a theme, copy it into your site instead of editing the package-owned files directly.
+
+Copied themes live under your site's view and public asset folders:
+
+- Copied theme views: `Views/ArticulateThemes/{Theme}/Views/`, with one folder per theme.
+- Copied theme static assets: `wwwroot/App_Plugins/Articulate/Themes/{Theme}/assets`, with one folder per theme.
+
+<FileTree>
+
+- Views
+  - ArticulateThemes
+    - MyTheme
+      - Views
+        - List.cshtml
+        - Post.cshtml
+        - Author.cshtml
+        - Tags.cshtml
+        - Master.cshtml
+        - Partials
+          - CommentsDisqus.cshtml
+- wwwroot
+  - App_Plugins
+    - Articulate
+      - Themes
+        - MyTheme
+          - assets
+            - css
+            - img
+            - giscus.css
+
+</FileTree>
+
+Older themes that put views directly under the theme root still resolve for compatibility, but the nested `Views` folder is preferred for new themes.
+
+Themes using the legacy `Master.cshtml` layout convention remain supported. The `_Layout.cshtml` and `_ViewStart.cshtml` pattern is an optional modernization.
+
+Use either the preferred nested structure or the legacy flat structure. Files outside these supported locations are not included in Articulate's automatic theme view lookup.
+
+## Standard views
+
+Common views in the `Views` folder include:
+
+- `List.cshtml` - lists paged blog posts (the root node, category and tag listings, and search results).
+- `Post.cshtml` - a single blog post.
+- `Author.cshtml` - a single author archive.
+- `Tags.cshtml` - optional. Lists all posts by category or tag.
+- `Authors.cshtml` - optional. The authors directory view.
+- `_Layout.cshtml`, `_ViewStart.cshtml` - normal Razor layout and startup files.
+- `Partials/` - theme-owned partial views for navigation, paging, tags, search or comments (for example `CommentsDisqus.cshtml`).
+
+Some themes leave out views for features they don't support. For example, the built-in Phantom and Mini themes have no `Tags.cshtml`, and none of the built-in themes provide `Authors.cshtml`.
+
+## Theme assets
+
+Put CSS, JavaScript, images and comment-related assets under the theme's public assets folder.
+
+To create a theme, start with an existing theme that has the features you need and copy its folder. Rename the copied folder to your theme name. The easiest way is the Back Office Theme Options tool - see [Creating a theme](../creating-a-theme/).

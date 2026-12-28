@@ -1,0 +1,44 @@
+---
+title: Creating a blog post
+description: The three ways to publish a post in Articulate 5.x - the Back Office, the Markdown editor and Open Live Writer.
+slug: 5.x/getting-started/creating-a-blog-post
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+
+import markdownEditor from '../../../../assets/screenshots/5.x/a-new.png';
+
+Choose one of these methods to create a blog post.
+
+## Directly in Umbraco
+
+1. Expand the content tree to the `Articles` node under the Articulate blog node.
+2. Click the ellipsis to open the Create dialog.
+3. Select **Rich Text** or **Markdown** for the blog post.
+
+## Using the Markdown editor
+
+Use this one from a browser, phone or tablet.
+
+1. Open the Markdown editor at the blog root URL with `/a-new` appended. For example, a blog rooted at `/blog` uses `/blog/a-new`.
+2. Sign in with your Umbraco Back Office account if the editor asks you to.
+3. Add the post title and Markdown content, plus tags, categories, an excerpt and images, then publish.
+
+The page title becomes the post H1, so start the Markdown body headings at H2.
+
+<Image src={markdownEditor} alt="The Markdown editor on a phone: a New Blog Post form with a title and body, then optional tags, categories and excerpt." widths={[480, 720, 960]} sizes="(min-width: 50rem) 32rem, 90vw" />
+
+The editor signs you in through the normal Umbraco Back Office login. Articulate 5.x has no extra authentication setup for it.
+
+## Using Open Live Writer
+
+Open Live Writer works with any Articulate 5.x blog with no extra switch. See [Open Live Writer and MetaWeblog](../../guides/open-live-writer/) for the details. In short:
+
+1. Set the blog URL to your Articulate blog root node.
+2. Sign in with your Umbraco username and password.
+3. Live Writer discovers the endpoint, and you can write and publish posts.
+
+<Aside type="caution">
+  Open Live Writer checks a username and password directly. It does not support 2FA or external logins. If your site needs those, use the Markdown editor or the Back Office.
+</Aside>

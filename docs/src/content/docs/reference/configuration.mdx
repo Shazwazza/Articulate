@@ -1,0 +1,109 @@
+---
+title: Configuration
+description: The appsettings.json options most Articulate sites change, plus caching, HTML sanitizing and RSS.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Articulate reads its site-wide settings from the `Articulate` section in `appsettings.json`. For the full list of settings and where to change them, see the [settings reference](../settings/). For specific tasks, see [Markdown editor authentication](../../guides/markdown-editor-authentication/), [Comments](../../guides/comments/) and [Importing and exporting](../../guides/importing/).
+
+This page covers the options most sites change.
+
+## Desktop publishing
+
+### `EnableMetaWeblog`
+
+Default: `false`. Turns on the MetaWeblog XML-RPC endpoint and the Open Live Writer discovery routes for desktop publishing. The integration is supported, but it uses direct username and password validation rather than the current Back Office OAuth and 2FA flow. Set it to `true` when a desktop publishing workflow needs it, then restart the application.
+
+Keep this option disabled when you don't need desktop publishing. See [Open Live Writer and MetaWeblog](../../guides/open-live-writer/) for client status, setup and authentication details.
+
+## Comments (Giscus)
+
+The `Articulate:Comments:Giscus` section configures the Giscus comment provider. The four required values (`dataRepo`, `dataRepoId`, `dataCategory`, `dataCategoryId`) come from [giscus.app](https://giscus.app). See [Comments](../../guides/comments/) for the full option list, the per-blog override and the theme stylesheet behavior.
+
+## Core options
+
+### `AutoGenerateExcerpt`
+
+Default: `true`. When `true`, Articulate generates an excerpt from the post body if the excerpt field is empty.
+
+### `GenerateExcerpt`
+
+When `AutoGenerateExcerpt` is `true`, Articulate strips HTML, decodes markup, replaces newlines with spaces and truncates the result at about 200 characters.
+
+`GenerateExcerpt` is also a code-level extension point. A site composer can replace the default generator:
+
+```csharp
+using Articulate;
+using Articulate.Options;
+using Umbraco.Cms.Core.Composing;
+using Umbraco.Cms.Core.DependencyInjection;
+using Umbraco.Extensions;
+
+public sealed class ArticulateComposer : IComposer
+{
+    public void Compose(IUmbracoBuilder builder)
+    {
+        builder.Services.PostConfigure<ArticulateOptions>(options =>
+            options.GenerateExcerpt = html =>
+                html.StripHtml().DecodeHtml().TruncateAtWord(160, string.Empty));
+    }
+}
+```
+
+The function receives the post body as HTML. It runs when the excerpt is blank and `AutoGenerateExcerpt` is on.
+
+### `MaxImportImageBytes`
+
+Default: `10485760` (10 MB). Maximum size of each image after Articulate receives a request. Combine it with the matching ASP.NET Core, Kestrel and IIS request limits when you hit 413 errors on large uploads. See [Upload and request limits](../../guides/importing/#upload-and-request-limits).
+
+### `BlogMlImportMaxXmlCharacters`
+
+Default: `10000000` (10 million characters). Maximum characters allowed in a BlogML XML document during import. Maps to `XmlReaderSettings.MaxCharactersInDocument`.
+
+### `AllowedMediaHosts`
+
+Default: empty. Hosts Articulate may use for external image downloads during BlogML import. An empty value lets posts import while skipping external image downloads.
+
+### `AllowUnsafeLocalExternalImageHostsInDevelopment`
+
+Default: `false`. Permits explicitly allowed local and private hosts outside Production. It's ignored when `Umbraco:CMS:Runtime:Mode` is `Production`.
+
+## Output caching
+
+Articulate caches its RSS feeds and its tag and category pages only when the site turns on Umbraco's website output cache (`Umbraco:CMS:Website:OutputCache:Enabled`, Umbraco 17.4.0 and later). Articulate doesn't add output caching on its own, and it doesn't cache when only Delivery API output caching is on.
+
+With website output caching on, RSS feeds are cached for 300 seconds, and tag and category pages for 60 seconds.
+
+<Aside type="caution">
+  Content changes don't clear these entries. A new, edited or unpublished post can take that long to show up, or to disappear.
+</Aside>
+
+Preview requests, signed-in users, `Cache-Control: no-store` responses and sites using Umbraco Basic Auth are never cached.
+
+## HTML sanitizing
+
+Articulate passes BlogML imports, MetaWeblog posts and Markdown output to Umbraco's `IHtmlSanitizer`. Umbraco's default implementation does nothing, so HTML isn't cleaned unless the site registers its own `IHtmlSanitizer`. Only import files and give publishing access to people you trust, or register a real sanitizer.
+
+## Custom RSS output
+
+The `customRssFeedUrl` blog property only changes the URL the theme advertises. Most sites can leave it alone. To replace the generated feed, implement and register an `IRssFeedGenerator`. See the [`IRssFeedGenerator` interface](https://github.com/Shazwazza/Articulate/blob/develop/src/Articulate/Syndication/IRssFeedGenerator.cs).
+
+## Reading options
+
+Read options with the standard ASP.NET Core pattern. In a Razor view, inject `IOptions<ArticulateOptions>` and read the value inside a code block:
+
+```razor
+@using Articulate.Options
+@using Microsoft.Extensions.Options
+@inject IOptions<ArticulateOptions> options
+@{
+    var auto = options.Value.AutoGenerateExcerpt;
+}
+```
+
+The built-in theme layouts inject it the same way. In other code, take `IOptions<ArticulateOptions>` as a constructor parameter.
+
+## Themes and comments
+
+Theme partials and the Disqus comment provider have their own pages. See [Installed themes](../../themes/installed-themes/) and [Comments](../../guides/comments/).

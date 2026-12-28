@@ -1,0 +1,121 @@
+---
+title: Articulate
+description: Documentation for Articulate, a wonderful blog engine built on Umbraco. Install it, publish posts, pick a theme and run more than one blog.
+template: splash
+head:
+  - tag: title
+    content: Articulate - a wonderful blog engine built on Umbraco
+---
+
+import { Card, CardGrid, LinkButton, TabItem, Tabs } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+
+import DictionaryHero from '../../components/DictionaryHero.astro';
+import ThemeGallery from '../../components/ThemeGallery.astro';
+import dashboard from '../../assets/images/installation-settings-articulate-dashboard.webp';
+import markdownEditor from '../../assets/screenshots/a-new.png';
+
+<DictionaryHero />
+
+<div class="landing">
+
+## Everything a blog needs
+
+<CardGrid>
+  <Card title="Write your way" icon="pencil">
+    Markdown or rich text posts, from the Umbraco Back Office or a responsive editor that works on a phone.
+  </Card>
+  <Card title="Themes" icon="laptop">
+    Four built-in themes, a one-click copy to make your own, and theme packages you can share.
+  </Card>
+  <Card title="Categories, tags and authors" icon="random">
+    Archives, author profiles, categories, tags and search, with URLs you can rename.
+  </Card>
+  <Card title="Comments" icon="comment">
+    Disqus or Giscus, switched on with a setting.
+  </Card>
+  <Card title="Import and export" icon="download">
+    Move posts in and out with BlogML, and keep your Disqus comments.
+  </Card>
+  <Card title="RSS and search" icon="rss">
+    Customisable feeds and OpenSearch, ready for readers and browsers.
+  </Card>
+  <Card title="More than one blog" icon="setting">
+    Run several blogs in one Umbraco site, split by path or by domain.
+  </Card>
+  <Card title="Desktop publishing" icon="puzzle">
+    Open Live Writer still works through MetaWeblog when you want it.
+  </Card>
+</CardGrid>
+
+<p>
+  <LinkButton href="getting-started/introduction/" variant="secondary" icon="right-arrow">What is Articulate?</LinkButton>
+</p>
+
+## Four themes, ready to go
+
+Pick a built-in theme on your blog's root node, or copy one and make it yours.
+
+<ThemeGallery />
+
+<p>
+  <LinkButton href="themes/installed-themes/" variant="secondary" icon="right-arrow">Compare the themes</LinkButton>
+</p>
+
+## Write where you like
+
+<div class="split">
+  <figure>
+    <Image
+      src={dashboard}
+      alt="The Articulate Management dashboard in the Umbraco Back Office, with BlogML Import, BlogML Export and Theme Options."
+      widths={[480, 720, 960]}
+      sizes="(min-width: 50rem) 32rem, 90vw"
+    />
+    <figcaption>
+      <strong>Inside Umbraco.</strong> Your blog is part of the content tree, with a dashboard for import, export and themes.
+    </figcaption>
+  </figure>
+  <figure>
+    <Image
+      src={markdownEditor}
+      alt="The Markdown editor on a phone: a New Blog Post form with a title and body, then optional tags, categories and excerpt."
+      widths={[480, 720, 960]}
+      sizes="(min-width: 50rem) 32rem, 90vw"
+    />
+    <figcaption>
+      <strong>Anywhere else.</strong> The Markdown editor lives at your blog's <code>/a-new</code> address and signs in with your Back Office account.
+    </figcaption>
+  </figure>
+</div>
+
+## Install in a minute
+
+Choose the package line that matches your Umbraco version.
+
+<Tabs syncKey="umbraco">
+  <TabItem label="Umbraco 18">
+    ```shell
+    dotnet add package Articulate --version "8.*"
+    ```
+  </TabItem>
+  <TabItem label="Umbraco 17">
+    ```shell
+    dotnet add package Articulate --version "7.*"
+    ```
+  </TabItem>
+  <TabItem label="Umbraco 13">
+    ```shell
+    dotnet add package Articulate --version "5.*"
+    ```
+  </TabItem>
+</Tabs>
+
+Start your site once and Articulate creates its document types and a starter blog.
+
+<p class="landing-actions">
+  <LinkButton href="getting-started/installation/" icon="right-arrow">Read the install guide</LinkButton>
+  <LinkButton href="https://www.nuget.org/packages/Articulate" variant="secondary" icon="external">Articulate on NuGet</LinkButton>
+</p>
+
+</div>

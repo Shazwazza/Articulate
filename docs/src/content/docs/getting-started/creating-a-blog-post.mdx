@@ -1,0 +1,57 @@
+---
+title: Creating a blog post
+description: The three ways to publish a post - the Umbraco Back Office, the Markdown editor and Open Live Writer.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Articulate supports different authoring clients for different workflows:
+
+- Use the Umbraco Back Office for full content management.
+- Use the responsive Markdown editor for quick posts from a browser, phone or tablet. It uses the current Back Office sign-in flow and the Articulate Management API.
+- Use Open Live Writer when authors need a desktop publishing client. It uses the older MetaWeblog XML-RPC protocol and direct username and password validation, so it does not use the Back Office OAuth and 2FA flow.
+
+Choose one of these methods to create a blog post.
+
+## Directly in Umbraco
+
+1. Expand the content tree to the `Articles` node under the Articulate blog node.
+2. Click the ellipsis to open the Create dialog.
+3. Select **Rich Text** or **Markdown** for the blog post.
+
+## Using the Markdown editor
+
+Use this one from a browser, phone or tablet.
+
+1. Open the Markdown editor at the blog root URL with `/a-new` appended. For example, a blog rooted at `/blog` uses `/blog/a-new`.
+2. Sign in with your Umbraco Back Office account. The editor keeps your sign-in while the page is open, so refreshing the page means signing in again. If the editor is not set up yet, see [Markdown editor authentication](../../guides/markdown-editor-authentication/).
+3. Add the post title, content, tags, categories and images, then publish when you are ready.
+
+The page title becomes the post H1, so start Markdown body headings at H2.
+
+![The Markdown editor on a phone](../../../assets/images/markdown-editor.webp)
+
+<details>
+<summary>Markdown editor workflow screenshots</summary>
+
+![New post form](../../../assets/images/markdown-editor-create-post-form.webp)
+
+![Post details form](../../../assets/images/markdown-editor-create-post-submit-form.webp)
+
+![Markdown editor image upload flow](../../../assets/images/markdown-editor-image-upload-flow.webp)
+
+![Post published successfully](../../../assets/images/markdown-editor-create-post-success.webp)
+
+</details>
+
+## Using Open Live Writer
+
+Turn on `Articulate:EnableMetaWeblog` first. See [Open Live Writer and MetaWeblog](../../guides/open-live-writer/) for setup and its authentication limits. Then:
+
+1. Set the blog URL to your Articulate blog root node.
+2. Sign in with your Umbraco username and password.
+3. Live Writer discovers the endpoint, and you can write and publish posts.
+
+<Aside type="caution">
+  Open Live Writer checks a username and password directly. It does not support 2FA or external logins. If your site needs those, use the Markdown editor.
+</Aside>

@@ -1,0 +1,69 @@
+name: Articulate Docs
+
+on:
+  # Docs are built on pull requests and deployed from develop. Path filters keep
+  # code-only changes from republishing the site.
+  push:
+    branches:
+      - develop
+    paths:
+      - "docs/**"
+      - ".github/workflows/docs.yml"
+  pull_request:
+    paths:
+      - "docs/**"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Cancel superseded pull request builds. Deployments are serialised by the
+# deploy job's own concurrency group instead.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  build:
+    name: Build docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Installs pnpm (version from docs/package.json) and Node, then runs
+      # `pnpm run build` in docs/: type-check, build and the internal link check.
+      - name: Build and upload site
+        uses: withastro/action@a8b97df764791eb61fbf3338ef713b0e61ae05c5 # v6.1.4
+        with:
+          path: docs
+          node-version: "24"
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    # The site URL and base path are specific to this repository, so forks don't deploy.
+    if: ${{ github.repository == 'Shazwazza/Articulate' && github.ref == 'refs/heads/develop' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

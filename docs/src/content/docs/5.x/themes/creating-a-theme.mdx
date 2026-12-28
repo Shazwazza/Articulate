@@ -1,0 +1,76 @@
+---
+title: Creating a theme
+description: Copy a built-in theme in the Umbraco 13 Back Office, edit it, and learn the views and models a theme uses.
+slug: 5.x/themes/creating-a-theme
+---
+
+import { Aside, FileTree, Steps } from '@astrojs/starlight/components';
+
+To create a theme, start with a built-in theme that has the features you need and copy it.
+
+## Copy a theme from the Back Office
+
+<Steps>
+  1. In the Umbraco Back Office, open **Settings** and the **Articulate** dashboard, then choose **Theme Options**.
+  2. Pick the built-in theme to copy and enter a name for the new theme.
+  3. Submit the form.
+</Steps>
+
+Articulate copies the theme into `Views/ArticulateThemes/<theme-name>` in your site and leaves the built-in theme unchanged. Then open your Articulate blog root, pick the new theme in the **Theme** dropdown and publish.
+
+<Aside type="note">
+  The Theme Options text says the copy goes to `~/Views/Articulate`. The 5.2.2 code writes it to `~/Views/ArticulateThemes/<theme-name>`.
+</Aside>
+
+## Theme files
+
+A built-in 5.x theme has two folders, `Views` and `Assets`. A copy has the same layout:
+
+<FileTree>
+  - Views
+    * ArticulateThemes
+      * MyTheme
+        * Assets
+          * css
+          * js
+        * Views
+          * Master.cshtml
+          * List.cshtml
+          * Post.cshtml
+          * Author.cshtml
+          * Tags.cshtml
+          * Partials
+            * CommentsDisqus.cshtml
+            * Pager.cshtml
+            * PostList.cshtml
+</FileTree>
+
+A theme normally contains these views:
+
+* `Master.cshtml` - the layout.
+* `List.cshtml` - paged posts, category and tag listings, and search results.
+* `Post.cshtml` - a single blog post.
+* `Author.cshtml` - a single author archive.
+* `Tags.cshtml` - optional. The tag and category index. Without it, those index pages return `404`.
+* `Partials/` - the pieces the views share, such as the menu, pager, post list, tags, search box and comments.
+
+The built-in themes load their CSS and JavaScript through named Smidge bundles such as `articulate-vapor-css`, built from the theme's `Assets/css` and `Assets/js` folders.
+
+## View models
+
+Articulate supplies a typed model for each main view:
+
+| View            | Model                            |
+| --------------- | -------------------------------- |
+| `List.cshtml`   | `Articulate.Models.ListModel`    |
+| `Post.cshtml`   | `Articulate.Models.PostModel`    |
+| `Author.cshtml` | `Articulate.Models.AuthorModel`  |
+| `Tags.cshtml`   | `Articulate.Models.TagListModel` |
+
+The models inherit from `Articulate.Models.IMasterModel` and Umbraco's `IPublishedContent`, so the standard Umbraco helpers are available. Render a partial from the active theme with:
+
+```csharp
+@await Html.ThemedPartialAsync(Model, "CommentsDisqus")
+```
+
+This page doesn't cover how the asset bundles behave for a copied theme. If your copy loads the built-in theme's styles, check which bundle names its `Master.cshtml` references.

@@ -1,0 +1,154 @@
+---
+title: Markdown editor authentication
+description: One-time sign-in setup for the standalone Markdown editor at /a-new/.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+The standalone Markdown editor at `/a-new/` is Articulate's responsive browser client for quick posts from a desktop, phone or tablet. It serves the editor from the blog route, then uses Articulate's Management API to create the post.
+
+This page explains the one-time sign-in setup. The editor uses Umbraco's built-in Back Office OpenIddict endpoints and current sign-in flow rather than accepting a username and password itself. The site's Back Office authentication policy, including 2FA where configured, can therefore handle sign-in.
+
+Current installations need the client registration below before the editor can sign in.
+
+## Why this is required
+
+The browser editor creates posts through the Articulate Management API using:
+
+- Umbraco Back Office sign-in
+- authorization code flow
+- PKCE
+- Back Office authenticated API access
+
+## Required configuration
+
+Configure the OpenIddict client in `appsettings.json`:
+
+```json
+{
+  "Articulate": {
+    "ManagementApi": {
+      "OpenIddict": {
+        "Client": {
+          "Enabled": true,
+          "ClientId": "umbraco-articulate",
+          "DisplayName": "Articulate Markdown Editor",
+          "RedirectUris": [
+            "https://example.com/a-new/"
+          ],
+          "PostLogoutRedirectUris": [
+            "https://example.com/"
+          ]
+        }
+      }
+    }
+  }
+}
+```
+
+Notes:
+
+- Set `Enabled` to `true`.
+- The editor client is always `Public` and uses PKCE.
+- Don't set `ClientSecret`. Confidential clients are not supported by the browser editor.
+- The example is for one blog at the root of the site. If you run more than one blog, list the editor URL of each one - see [`RedirectUris`](#redirecturis).
+
+## External login providers
+
+If Back Office users sign in through an external provider, set `IdentityProvider` in the same `Client` section to that provider's authentication scheme name. The editor then goes straight to it instead of the local login screen:
+
+```json
+"IdentityProvider": "Umbraco.UmbracoId"
+```
+
+When it's not set, Articulate picks the provider for you only if it's the only one registered, and either local login is denied or it's Umbraco ID on Umbraco Cloud. Otherwise the editor uses local login. Set it to `Umbraco` to always use local login.
+
+## Redirect settings
+
+### `RedirectUris`
+
+Allowed callback URLs after a successful sign-in. The editor sends the full URL it is running on (without the query string, and always with a trailing slash) as the `redirect_uri`, and OpenIddict compares it with these entries exactly. Register one entry for every editor URL you use. Articulate adds a missing trailing slash to the entries for you.
+
+A site with several blogs needs one entry per blog, even on the same domain, because each blog has its own editor URL:
+
+```json
+"RedirectUris": [
+  "https://example.com/blog-a/a-new/",
+  "https://example.com/blog-b/a-new/"
+]
+```
+
+If only the first is registered, signing in at `/blog-b/a-new/` fails. A blog on a different domain needs its own entry too.
+
+Articulate also trusts the origin (scheme, host and port) of each entry as an editor host. When you open the editor on one of those origins, it uses that origin for its API and sign-in URLs instead of `UmbracoApplicationUrl`. This only chooses the host. It doesn't make other paths on that origin valid callbacks.
+
+### `PostLogoutRedirectUris`
+
+Allowed final destinations after sign-out completes. These are matched exactly too.
+
+- When the editor signs out, it asks for the entry on its own origin if there is one, and otherwise the first valid entry. Add one entry for each domain that serves the editor. The site root, such as `https://example.com/`, is enough for each.
+- The sign-out endpoint is not a post-logout redirect URI.
+- If the editor requests a specific post-logout redirect URI, Umbraco honors it only when it appears in `PostLogoutRedirectUris`.
+
+## `UmbracoApplicationUrl`
+
+Set this when the public site URL differs from the request URL, or when the site runs behind a proxy:
+
+```json
+{
+  "Umbraco": {
+    "CMS": {
+      "WebRouting": {
+        "UmbracoApplicationUrl": "https://example.com/"
+      }
+    }
+  }
+}
+```
+
+This gives Articulate a reliable absolute base URL for generating the editor and auth endpoints.
+
+## Sign-in and sign-out behavior
+
+- The editor keeps its access token in memory.
+- Refreshing the page clears that token.
+- After a refresh, the user must sign in again.
+
+![Standalone Markdown editor sign-in screen](../../../assets/images/markdown-editor-signed-out.png)
+
+## Security notes
+
+- Use HTTPS.
+- Keep redirect URIs absolute and exact.
+- Only configure override URLs when you have a concrete need.
+- Treat the editor as a Back Office-integrated tool, not a public anonymous posting surface.
+
+## Common setup mistakes
+
+- A missing `ClientId`.
+- Enabling the client without any absolute `RedirectUris`.
+- Setting `ClientType` to `Confidential` or configuring `ClientSecret`. The browser editor needs a public client.
+- Opening the editor at a URL that isn't listed in `RedirectUris`. Each editor URL needs its own entry, including each blog on a multi-blog site.
+- Adding a logout destination that isn't listed in `PostLogoutRedirectUris`.
+
+## Advanced OpenIddict options
+
+Most installations only need the settings above. These optional settings change the editor client or override one of its default Umbraco endpoints:
+
+| Setting            | Purpose                                                                  |
+| ------------------ | ------------------------------------------------------------------------ |
+| `IdentityProvider` | Choose the [external login provider](#external-login-providers).         |
+| `AuthorizeUrl`     | Override the authorization endpoint.                                     |
+| `TokenUrl`         | Override the token endpoint.                                             |
+| `EndSessionUrl`    | Override the end-session (sign-out) endpoint.                            |
+| `RevocationUrl`    | Override the token-revocation endpoint.                                  |
+| `CurrentUserUrl`   | Override the current-user endpoint.                                      |
+| `LoginLogoUrl`     | Override the login logo shown by the editor.                             |
+
+When `Enabled` is `true`, `ClientId` and at least one absolute `RedirectUris` entry are required.
+
+## Related pages
+
+- [Configuration](../../reference/configuration/)
+- [Creating a blog post](../../getting-started/creating-a-blog-post/)
+- [Settings reference](../../reference/settings/)
