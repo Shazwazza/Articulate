@@ -375,10 +375,11 @@ namespace Articulate.ImportExport
 
         private static BlogMLPost CreateBlogMlPost(IContent child, string content, Uri postUrl)
         {
+            var slug = child.GetValue<string>(Constants.Conventions.Content.UrlName);
             return new BlogMLPost
             {
                 Id = child.Key.ToString(),
-                Name = new BlogMLTextConstruct(child.Name),
+                Name = new BlogMLTextConstruct(string.IsNullOrWhiteSpace(slug) ? child.Name : slug),
                 Title = new BlogMLTextConstruct(child.Name),
                 ApprovalStatus = BlogMLApprovalStatus.Approved,
                 PostType = BlogMLPostType.Normal,

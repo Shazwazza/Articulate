@@ -49,6 +49,25 @@ namespace Articulate.Tests.ImportExport
             Assert.That(BlogMlExporter.GetPostDate(post.Object), Is.EqualTo(createDate));
         }
 
+        [TestCase("original-slug", "original-slug")]
+        [TestCase(null, "Updated title")]
+        [TestCase("   ", "Updated title")]
+        public async Task Export_and_import_preserve_the_title_and_use_the_custom_slug_when_set(string? slug, string expectedName)
+        {
+            using var source = new ExportFixture();
+            IContent post = source.AddPost(source.AddArchive(), "Updated title", published: true);
+            post.SetValue(Constants.Conventions.Content.UrlName, slug);
+
+            XDocument document = await source.ExportAsync();
+            Assert.That(document.Descendants(BlogMl + "post-name").Single().Value, Is.EqualTo(expectedName));
+
+            using var destination = new BlogMlImporterTests.ImportFixture();
+            await destination.ImportAsync(document);
+            IContent imported = destination.Posts.Single();
+            Assert.That(imported.Name, Is.EqualTo(post.Name));
+            Assert.That(imported.GetValue<string>(Constants.Conventions.Content.UrlName), Is.EqualTo(expectedName));
+        }
+
         [Test]
         public async Task Export_serializes_only_categories_used_by_exported_published_posts()
         {
@@ -240,7 +259,7 @@ namespace Articulate.Tests.ImportExport
             {
                 var type = new ContentType(helper, -1) { Id = id, Alias = alias, Name = alias };
                 IDataType dataType = Mock.Of<IDataType>();
-                foreach (string property in new[] { "blogTitle", "blogDescription", "richText", "excerpt", "author", "publishedDate" })
+                foreach (string property in new[] { "blogTitle", "blogDescription", "richText", "excerpt", "author", "publishedDate", "umbracoUrlName" })
                 {
                     type.AddPropertyType(new PropertyType(helper, dataType, property));
                 }

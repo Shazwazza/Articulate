@@ -69,7 +69,7 @@ namespace Articulate.Tests.ImportExport
         }
 
         // Real content/property models; only filesystem, query and service boundaries are substituted.
-        private sealed class ImportFixture : IDisposable
+        internal sealed class ImportFixture : IDisposable
         {
             private readonly string _tempRoot = Path.Combine(Path.GetTempPath(), "articulate-import-" + Guid.NewGuid().ToString("N"));
             private readonly Dictionary<string, ContentType> _types = new(StringComparer.Ordinal);
@@ -244,6 +244,11 @@ namespace Articulate.Tests.ImportExport
                     new XElement(BlogMl + "title", "Blog"),
                     new XElement(BlogMl + "authors", authors),
                     new XElement(BlogMl + "posts", posts)));
+                return ImportAsync(document);
+            }
+
+            public Task<ImportResponseDto> ImportAsync(XDocument document)
+            {
                 using var stream = new MemoryStream(Encoding.UTF8.GetBytes(document.ToString()));
                 _tempFiles.AddFile("import.xml", stream, true);
                 return _importer.ImportAsync(7, "import.xml", _root.Key, false, null, null, false);
