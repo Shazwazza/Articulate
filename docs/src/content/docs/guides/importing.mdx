@@ -49,7 +49,7 @@ For related appsettings, see [Configuration](../../reference/configuration/) and
 
 ## Comment export caveat
 
-Comments are not part of the BlogML post data. To preserve Disqus comments when importing, choose **Export Disqus Xml** and import the resulting XML into Disqus.
+Comments are not part of the BlogML post data. To preserve Disqus comments when importing, choose **Export Disqus Xml** and import the resulting XML into Disqus. For Giscus, see [Importing comments](../comments/#importing-comments).
 
 The importer does not migrate comments automatically. When Giscus is the configured provider and the BlogML contains comments, the importer logs a warning, because Giscus has no import feature. The repository has an example script that copies the exported comments into GitHub Discussions - see [Comments](../comments/#importing-comments).
 

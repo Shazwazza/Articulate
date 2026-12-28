@@ -119,7 +119,7 @@ Console.WriteLine($"mode: {(go ? "LIVE (gh api graphql)" : "DRY RUN (no calls)")
 
 if (mapping == "pathname" && posts.FirstOrDefault(p => p.Url is null) is { } unpublished)
 {
-    Console.Error.WriteLine($"'{unpublished.Title}' has no URL in the export. Import again with publishing turned on, or use title mapping.");
+    Console.Error.WriteLine($"'{unpublished.Title}' has no URL in the export. Import again with publish and overwrite turned on, or use title mapping.");
     return 1;
 }
 
@@ -153,6 +153,7 @@ foreach (var post in posts)
 
     var body = $"Migrated comments for: **{post.Title}** ({post.Comments.Count} comment{(post.Comments.Count == 1 ? "" : "s")})";
     if (post.Url is not null) body += $"\n\nURL: {post.Url}";
+    body += $"\n\n<!-- sha1: {GiscusHash(discussionTitle)} -->"; // what giscus searches for when data-strict="1"
 
     Console.WriteLine($"• {discussionTitle}  [{post.Comments.Count} comments]");
     if (post.Comments.Count > 0)
@@ -217,6 +218,7 @@ static void Help()
         Notes:
           - Dry run by default; nothing is created unless --go is passed.
           - Author emails in the export are never read or migrated. Unapproved comments are skipped.
+          - Works with giscus data-strict="1", which stops similar paths sharing a discussion.
           - Discussion comments are paced and retried to stay under GitHub's anti-spam limits;
             the run is resumable (finished discussions are skipped, partial ones continue).
         """);
@@ -228,6 +230,9 @@ static Uri? GetPostUrl(string? link)
 // Same search term giscus's client.js builds for data-mapping="pathname": no leading slash, no file extension.
 static string GiscusPathname(Uri url)
     => url.AbsolutePath.Length < 2 ? "index" : System.Text.RegularExpressions.Regex.Replace(url.AbsolutePath[1..], @"\.\w+$", "");
+
+static string GiscusHash(string term)
+    => Convert.ToHexStringLower(System.Security.Cryptography.SHA1.HashData(System.Text.Encoding.UTF8.GetBytes(term)));
 
 static string StripHtml(string html)
 {

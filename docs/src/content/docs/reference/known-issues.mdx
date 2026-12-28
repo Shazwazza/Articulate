@@ -10,6 +10,7 @@ Current limitations in supported Articulate versions. To report something else, 
 - **Rich-text blocks are not exported.** BlogML only stores HTML, so block content is left out.
 - **Inline images are not copied.** The importer can save the first image attachment as the post image. Copy other media yourself and update the URLs.
 - **Comments are not imported.** Export them as Disqus XML instead. Giscus has no import feature, only an [example script](../../guides/comments/#caveats) in the repository.
+- **Giscus can show the wrong comments.** A post without comments can show those of a post with a similar path. Turn on [strict matching](../../guides/comments/#strict-matching) to prevent it.
 
 See [Importing and exporting](../../guides/importing/).
 
