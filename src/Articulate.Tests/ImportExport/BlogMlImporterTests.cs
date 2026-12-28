@@ -12,6 +12,7 @@ using Umbraco.Cms.Core.Events;
 using Umbraco.Cms.Core.Hosting;
 using Umbraco.Cms.Core.IO;
 using Umbraco.Cms.Core.Models;
+using Umbraco.Cms.Core.Models.PublishedContent;
 using Umbraco.Cms.Core.Persistence.Querying;
 using Umbraco.Cms.Core.PropertyEditors;
 using Umbraco.Cms.Core.Routing;
@@ -68,6 +69,16 @@ namespace Articulate.Tests.ImportExport
             Assert.That(fixture.Posts.Select(x => x.GetValue<string>("importId")), Is.EquivalentTo(new[] { "root-url", "following-post" }));
         }
 
+        [Test]
+        public async Task Comment_export_contains_post_urls_that_resolve_only_after_the_import_commits()
+        {
+            using var fixture = new ImportFixture();
+
+            XDocument export = await fixture.ImportAndExportCommentsAsync(ImportFixture.PostWithComment("post-1"));
+
+            Assert.That(export.Descendants("link").Single().Value, Is.EqualTo("https://example.test/hello/"));
+        }
+
         // Real content/property models; only filesystem, query and service boundaries are substituted.
         private sealed class ImportFixture : IDisposable
         {
@@ -79,6 +90,7 @@ namespace Articulate.Tests.ImportExport
             private readonly BlogMlImporter _importer;
             private readonly IContent _root;
             private int _nextId = 100;
+            private bool _committed;
 
             public ImportFixture()
             {
@@ -163,8 +175,15 @@ namespace Articulate.Tests.ImportExport
                         total = found.Length;
                         return found;
                     });
+                var scope = new Mock<IScope>();
+                scope.Setup(x => x.Dispose()).Callback(() => _committed = true);
+
+                // Matches Umbraco, which returns "#" until the scope that publishes the content has ended.
+                var urls = new Mock<IPublishedUrlProvider>();
+                urls.Setup(x => x.GetUrl(It.IsAny<int>(), It.IsAny<UrlMode>(), It.IsAny<string?>(), It.IsAny<Uri?>()))
+                    .Returns(() => _committed ? "https://example.test/hello/" : "#");
                 var scopes = new Mock<IScopeProvider>();
-                scopes.Setup(x => x.CreateScope(It.IsAny<System.Data.IsolationLevel>(), It.IsAny<Umbraco.Cms.Core.Scoping.RepositoryCacheMode>(), It.IsAny<IEventDispatcher?>(), It.IsAny<IScopedNotificationPublisher?>(), It.IsAny<bool?>(), It.IsAny<bool>(), It.IsAny<bool>())).Returns(Mock.Of<IScope>());
+                scopes.Setup(x => x.CreateScope(It.IsAny<System.Data.IsolationLevel>(), It.IsAny<Umbraco.Cms.Core.Scoping.RepositoryCacheMode>(), It.IsAny<IEventDispatcher?>(), It.IsAny<IScopedNotificationPublisher?>(), It.IsAny<bool?>(), It.IsAny<bool>(), It.IsAny<bool>())).Returns(scope.Object);
                 var io = new Mock<IIOHelper>();
                 io.Setup(x => x.PathStartsWith(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<char[]>())).Returns<string, string, char[]>((path, root, _) => path.StartsWith(root, StringComparison.OrdinalIgnoreCase));
                 var hosting = new Mock<IHostingEnvironment>();
@@ -179,7 +198,7 @@ namespace Articulate.Tests.ImportExport
                 sanitizer.Setup(x => x.Sanitize(It.IsAny<string>())).Returns<string>(x => x);
 #pragma warning disable SA1111
                 _importer = new BlogMlImporter(
-                    new DisqusXmlExporter(Mock.Of<IPublishedUrlProvider>(), NullLogger<DisqusXmlExporter>.Instance, Mock.Of<IArticulateMarkdownConverter>()),
+                    new DisqusXmlExporter(urls.Object, NullLogger<DisqusXmlExporter>.Instance, Mock.Of<IArticulateMarkdownConverter>()),
                     _contentService.Object,
                     typeService.Object,
                     Mock.Of<IUserService>(),
@@ -225,6 +244,13 @@ namespace Articulate.Tests.ImportExport
                 return post;
             }
 
+            public static XElement PostWithComment(string id)
+            {
+                XElement post = Post(id);
+                post.Add(new XElement(BlogMl + "comments", new XElement(BlogMl + "comment", new XAttribute("id", "comment-1"), new XAttribute("date-created", "2020-01-02T00:00:00"), new XAttribute("approved", "true"), new XAttribute("user-name", "Reader"), new XElement(BlogMl + "title", "Re"), new XElement(BlogMl + "content", new XAttribute("type", "text"), "Hello"))));
+                return post;
+            }
+
             public static XElement Author(string id, string? name)
             {
                 var author = new XElement(BlogMl + "author", new XAttribute("id", id));
@@ -237,6 +263,16 @@ namespace Articulate.Tests.ImportExport
             }
 
             public Task<ImportResponseDto> ImportAsync(XElement[] authors, params XElement[] posts)
+                => ImportAsync(authors, posts, exportDisqusXml: false);
+
+            public async Task<XDocument> ImportAndExportCommentsAsync(params XElement[] posts)
+            {
+                _ = await ImportAsync([], posts, exportDisqusXml: true);
+                using Stream stream = _tempFiles.OpenFile("DisqusXmlExport-7.xml");
+                return XDocument.Load(stream);
+            }
+
+            private Task<ImportResponseDto> ImportAsync(XElement[] authors, XElement[] posts, bool exportDisqusXml)
             {
                 var document = new XDocument(new XElement(
                     BlogMl + "blog",
@@ -246,7 +282,7 @@ namespace Articulate.Tests.ImportExport
                     new XElement(BlogMl + "posts", posts)));
                 using var stream = new MemoryStream(Encoding.UTF8.GetBytes(document.ToString()));
                 _tempFiles.AddFile("import.xml", stream, true);
-                return _importer.ImportAsync(7, "import.xml", _root.Key, false, null, null, false);
+                return _importer.ImportAsync(7, "import.xml", _root.Key, false, null, null, false, exportDisqusXml);
             }
 
             public void Dispose()

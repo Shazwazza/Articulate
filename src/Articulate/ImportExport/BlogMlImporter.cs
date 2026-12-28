@@ -119,32 +119,36 @@ namespace Articulate.ImportExport
                                                     " is not an Articulate root node");
             }
 
-            // wrap entire operation in scope
-            using IScope scope = scopeProvider.CreateScope();
             var returnModel = new ImportResponseDto();
 
             BlogMLDocument document = GetDocument(fileName);
             XDocument xDoc = LoadBlogMlXDocument(fileName);
+            IContent[] posts;
 
-            Dictionary<string, string> authorIdsToName =
-                await ImportAuthorsAsync(userId, root, document.Authors);
-            returnModel.AuthorCount = authorIdsToName.Count;
+            using (IScope scope = scopeProvider.CreateScope())
+            {
+                Dictionary<string, string> authorIdsToName =
+                    await ImportAuthorsAsync(userId, root, document.Authors);
+                returnModel.AuthorCount = authorIdsToName.Count;
 
-            IEnumerable<IContent> imported = await ImportPostsAsync(
-                userId,
-                xDoc,
-                root,
-                document.Posts,
-                [.. document.Authors],
-                [.. document.Categories],
-                authorIdsToName,
-                overwrite,
-                regexMatch,
-                regexReplace,
-                publishAll,
-                importFirstImage);
-            IContent[] enumerable = imported as IContent[] ?? [.. imported];
-            returnModel.PostCount = enumerable.Length;
+                IEnumerable<IContent> imported = await ImportPostsAsync(
+                    userId,
+                    xDoc,
+                    root,
+                    document.Posts,
+                    [.. document.Authors],
+                    [.. document.Categories],
+                    authorIdsToName,
+                    overwrite,
+                    regexMatch,
+                    regexReplace,
+                    publishAll,
+                    importFirstImage);
+                posts = imported as IContent[] ?? [.. imported];
+                returnModel.PostCount = posts.Length;
+
+                _ = scope.Complete();
+            }
 
             // Warn when BlogML has comments but Giscus is configured and Disqus export isn't requested.
             // Giscus has no import endpoint, so comments would be silently discarded otherwise.
@@ -161,9 +165,10 @@ namespace Articulate.ImportExport
                 }
             }
 
+            // Post URLs only resolve once the scope above has committed and published the posts.
             if (exportDisqusXml)
             {
-                XDocument xDisqusDoc = disqusXmlExporter.Export(enumerable, document);
+                XDocument xDisqusDoc = disqusXmlExporter.Export(posts, document);
                 const string nsWp = "http://wordpress.org/export/1.0/";
                 returnModel.CommentCount = xDisqusDoc.Descendants(XName.Get("comment", nsWp)).Count();
                 using var memStream = new MemoryStream();
@@ -172,8 +177,6 @@ namespace Articulate.ImportExport
                 articulateTempFileSystem.AddFile(disqusFileName, memStream, true);
             }
 
-            // commit
-            _ = scope.Complete();
             returnModel.Completed = true;
             return returnModel;
         }
