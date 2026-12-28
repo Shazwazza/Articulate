@@ -20,6 +20,8 @@ Each release needs a recent patch of its Umbraco version. Articulate 7.0.3 needs
   Articulate 5.x is in maintenance mode. These docs cover the current lines. The [5.x documentation](../../5.x/) is written for Umbraco 13.
 </Aside>
 
+Cloning a site that already has Articulate? Read [Umbraco Cloud and Umbraco Deploy](#umbraco-cloud-and-umbraco-deploy) before you start it locally.
+
 ## Install from NuGet
 
 Run the command for your Umbraco version in the website project:
@@ -67,32 +69,18 @@ Articulate configures the `Articulate Authors` and `Articulate Archive` document
 
 ## Umbraco Cloud and Umbraco Deploy
 
-On Umbraco Cloud, package migrations only install schema and content in local environments. That's how Articulate's document types reach Cloud: you install Articulate locally, Umbraco Deploy writes the schema out as `.uda` files, and you push them.
+By default, Umbraco Cloud runs package schema and content imports locally. On a fresh clone with an empty database, Articulate's package migration can create the document types and starter blog before you restore the site. [#437](https://github.com/Shazwazza/Articulate/issues/437) reports a clash between the `.uda` files Deploy generated and the existing schema on Articulate 5.x with Umbraco 13. Articulate 7.x and 8.x use the same automatic import.
 
-That also happens on a fresh clone of a project that already has Articulate. The local database starts empty, so Articulate's package migration runs on first start and imports its document types, data types, templates, media and the starter blog again. Umbraco Deploy then writes `.uda` files for that schema, which can clash with the schema you restore from Cloud. This was reported on Articulate 5.x with Umbraco 13 in [#437](https://github.com/Shazwazza/Articulate/issues/437), and current releases install the same way.
+If Deploy will supply the existing Articulate schema, set these environment variables **only for the clone's local site process, before the first startup**:
 
-To skip the import on a clone, turn off Umbraco's schema and content step for package migrations in the configuration your local site loads, usually `appsettings.Development.json`:
-
-```json
-{
-  "Umbraco": {
-    "CMS": {
-      "PackageMigration": {
-        "RunSchemaAndContentMigrations": false,
-        "AllowComponentOverrideOfRunSchemaAndContentMigrations": false
-      }
-    }
-  }
-}
+```text
+Umbraco__CMS__PackageMigration__RunSchemaAndContentMigrations=false
+Umbraco__CMS__PackageMigration__AllowComponentOverrideOfRunSchemaAndContentMigrations=false
 ```
 
-- You need both settings. While `AllowComponentOverrideOfRunSchemaAndContentMigrations` is `true`, Umbraco Cloud can switch the import back on in local environments.
-- Only use this where Articulate is already deployed. Where you install Articulate for the first time, leave the import on, because that's what creates the schema you push to Cloud.
-- It applies to every package's schema and content migrations on that site, not just Articulate's.
-- Articulate's own upgrade migrations still run, and skip document types and data types that aren't there yet, so they don't fail on the empty database.
-- A Cloud environment named Development reads `appsettings.Development.json` too. That doesn't change anything there, because Cloud environments don't run the import anyway. See [Environment naming and appsettings](https://docs.umbraco.com/umbraco-cloud/build-and-customize-your-solution/set-up-your-project/project-settings/environment-naming-and-appsettings).
+The first [package migration setting](https://docs.umbraco.com/umbraco-cms/17.latest/develop-with-umbraco/configuration/packagemigrationsettings) skips schema and content imports for **all packages**. The second tells Cloud and Deploy not to override it. Leave imports enabled for a first install. These settings won't undo an earlier import.
 
-Umbraco's [Package Migration settings](https://docs.umbraco.com/umbraco-cms/17.latest/develop-with-umbraco/configuration/packagemigrationsettings) page has the details.
+Don't commit these overrides to `appsettings.Development.json`. A [Cloud environment named Development](https://docs.umbraco.com/umbraco-cloud/build-and-customize-your-solution/set-up-your-project/project-settings/environment-naming-and-appsettings) can load that file too.
 
 ## Next steps
 
