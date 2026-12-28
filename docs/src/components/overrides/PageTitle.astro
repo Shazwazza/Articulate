@@ -1,0 +1,11 @@
+---
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+import VersionNotice from 'starlight-versions/components/VersionNotice.astro';
+
+// The splash landing page supplies its own h1 in DictionaryHero.
+const isSplash = Astro.locals.starlightRoute.entry.data.template === 'splash';
+---
+
+{isSplash && <div class="splash-title-slot" hidden />}
+{!isSplash && <Default><slot /></Default>}
+<VersionNotice />

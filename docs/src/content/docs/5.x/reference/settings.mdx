@@ -1,0 +1,70 @@
+---
+title: Settings reference
+description: The blog root node properties and the code-level options Articulate 5.x reads.
+slug: 5.x/reference/settings
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+In Articulate 5.x, nearly all settings are properties on the Articulate blog root node. The only code-level options are the excerpt settings.
+
+## Blog root node settings
+
+These are properties on the Articulate content node in the Back Office. The starter content sets these values:
+
+| Property            | Starter value |
+| ------------------- | ------------- |
+| `theme`             | `VAPOR`       |
+| `pageSize`          | `10`          |
+| `categoriesUrlName` | `categories`  |
+| `tagsUrlName`       | `tags`        |
+| `searchUrlName`     | `search`      |
+| `redirectArchive`   | on            |
+| `useDateFormatForUrl` | off         |
+| `extractFirstImage` | on            |
+
+All settings:
+
+* `blogTitle`, `blogDescription` - the blog title and description.
+* `blogLogo`, `blogBanner` - the blog logo and banner images.
+* `theme` - the selected theme. Built-in themes are listed in [Installed themes](../../themes/installed-themes/).
+* `pageSize` - posts per page.
+* `categoriesUrlName`, `tagsUrlName`, `searchUrlName` - the URL segments for those pages, and `categoriesPageName`, `tagsPageName`, `searchPageName` for their page titles.
+* `redirectArchive` - redirect the archive and list duplicate page.
+* `useDateFormatForUrl` - include the post date in post URLs.
+* `extractFirstImage` - use the first image in a post as the post image.
+* `customRssFeedUrl` - override URL for the blog RSS feed.
+* `googleAnalyticsId`, `googleAnalyticsName` - Google Analytics tracking details.
+* `disqusShortname` - the Disqus site shortname. See [Comments](../../guides/comments/).
+
+## Running more than one blog
+
+You can have more than one Articulate root node in a site. Articulate groups the roots by their URL path, and roots that share a path are told apart by the domains assigned to them in Umbraco.
+
+## Code-level options
+
+`ArticulateOptions` has two properties, and neither is bound to `appsettings.json`. Set them in code, for example in a composer, using `PostConfigure`:
+
+* `AutoGenerateExcerpt` - default `true`. Generate an excerpt from the post body when the excerpt field is empty.
+* `GenerateExcerpt` - the function that builds the excerpt. The default strips HTML, decodes markup, replaces newlines with spaces and truncates at about 200 characters.
+
+```csharp
+using Articulate.Options;
+using Umbraco.Cms.Core.Composing;
+using Umbraco.Cms.Core.DependencyInjection;
+using Umbraco.Extensions;
+
+public sealed class ArticulateComposer : IComposer
+{
+    public void Compose(IUmbracoBuilder builder)
+    {
+        builder.Services.PostConfigure<ArticulateOptions>(options =>
+            options.GenerateExcerpt = html =>
+                html.StripHtml().DecodeHtml().TruncateAtWord(160, string.Empty));
+    }
+}
+```
+
+<Aside type="note" title="What later versions add">
+  Articulate 6, 7 and 8 add an `Articulate` section in `appsettings.json` with options for MetaWeblog, import limits and comment providers. See the [latest settings reference](../../../reference/settings/).
+</Aside>

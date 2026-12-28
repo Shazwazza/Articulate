@@ -1,0 +1,7 @@
+minimumReleaseAge: 10080
+minimumReleaseAgeStrict: true
+engineStrict: true
+blockExoticSubdeps: true
+allowBuilds:
+  esbuild: true
+  sharp: true

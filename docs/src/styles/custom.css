@@ -1,0 +1,198 @@
+/*
+ * Articulate brand theme for Starlight.
+ *
+ * Brand colour: #BD5D5A (a muted coral red, hue ~2). The palette below keeps
+ * that hue and adjusts lightness so text and controls meet WCAG AA:
+ *   light mode  accent #AC4642 on white = 5.7:1, links in accent-high = 9.4:1
+ *   dark mode   accent-high text on the page background > 10:1
+ * Headings use Roboto Slab (the serif used by the Vapor theme), body text uses
+ * Source Sans 3 (the humanist sans the wordmark is drawn from).
+ */
+
+:root {
+  --sl-font: 'Source Sans 3 Variable', 'Source Sans 3';
+  --art-font-heading: 'Roboto Slab Variable', 'Roboto Slab', Georgia, 'Times New Roman', serif;
+  --art-coral: #bd5d5a;
+
+  --sl-text-body: 1.0625rem;
+  --sl-line-height: 1.7;
+  --sl-content-width: 46rem;
+
+  /* Dark mode (Starlight default) */
+  --sl-color-white: hsl(10, 22%, 98%);
+  --sl-color-gray-1: hsl(10, 16%, 92%);
+  --sl-color-gray-2: hsl(8, 9%, 78%);
+  --sl-color-gray-3: hsl(8, 7%, 60%);
+  --sl-color-gray-4: hsl(8, 7%, 38%);
+  --sl-color-gray-5: hsl(8, 9%, 24%);
+  --sl-color-gray-6: hsl(8, 10%, 17%);
+  --sl-color-black: hsl(8, 10%, 11%);
+
+  --sl-color-accent-low: hsl(2, 42%, 20%);
+  --sl-color-accent: hsl(3, 62%, 68%);
+  --sl-color-accent-high: hsl(3, 90%, 88%);
+
+  --sl-color-backdrop-overlay: hsla(8, 12%, 10%, 0.66);
+}
+
+:root[data-theme='light'] {
+  --sl-color-white: hsl(8, 18%, 9%);
+  --sl-color-gray-1: hsl(8, 14%, 15%);
+  --sl-color-gray-2: hsl(8, 10%, 22%);
+  --sl-color-gray-3: hsl(8, 7%, 34%);
+  --sl-color-gray-4: hsl(8, 6%, 55%);
+  --sl-color-gray-5: hsl(8, 8%, 76%);
+  --sl-color-gray-6: hsl(14, 26%, 94%);
+  --sl-color-gray-7: hsl(14, 30%, 97%);
+  --sl-color-black: hsl(0, 0%, 100%);
+
+  --sl-color-accent-low: hsl(2, 62%, 92%);
+  --sl-color-accent: hsl(2, 46%, 46%);
+  --sl-color-accent-high: hsl(2, 56%, 31%);
+
+  --sl-color-backdrop-overlay: hsla(8, 10%, 30%, 0.66);
+}
+
+/* Serif headings, sans body */
+h1,
+h2,
+h3,
+h4,
+.sl-markdown-content :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--art-font-heading);
+  font-weight: 700;
+  letter-spacing: -0.005em;
+}
+
+.sl-markdown-content :is(h2, h3, h4) {
+  font-weight: 600;
+}
+
+.sl-markdown-content :is(h2) {
+  margin-top: 2.5rem;
+}
+
+/* Header: make room for the wordmark and keep it crisp */
+.site-title img {
+  height: 1.5rem;
+  width: auto;
+}
+
+/* The version picker plugin fixes the select at 6.5em, which clips the labels */
+:root starlight-version-select select {
+  width: auto;
+  max-width: 100%;
+}
+
+/* Keep tab labels such as "Umbraco 18" on one line on narrow screens */
+starlight-tabs [role='tab'] {
+  white-space: nowrap;
+}
+
+/* The splash page has no title row: its h1 lives in the hero */
+.content-panel:has(> .sl-container > .splash-title-slot) {
+  display: none;
+}
+
+/* Sidebar group labels read like dictionary headwords */
+.sidebar-content details > summary .large {
+  font-family: var(--art-font-heading);
+  font-weight: 600;
+}
+
+/* Inline code should not shrink below body size in the wider Source Sans */
+.sl-markdown-content :not(pre) > code {
+  font-size: 0.9em;
+}
+
+/* Tables: wrap long cell content instead of scrolling, so narrow screens never need a scrollable region */
+.sl-markdown-content table {
+  display: table;
+  width: 100%;
+}
+
+.sl-markdown-content :is(th, td),
+.sl-markdown-content :is(th, td) code {
+  overflow-wrap: anywhere;
+}
+
+/* Keyboard focus ring in brand colour */
+:focus-visible {
+  outline-color: var(--sl-color-accent-high);
+}
+
+:root[data-theme='light'] :focus-visible {
+  outline-color: var(--sl-color-accent);
+}
+
+/* Screenshots in docs: a subtle frame, never wider than the column */
+.sl-markdown-content img:not(.not-content img) {
+  border-radius: 0.5rem;
+  border: 1px solid var(--sl-color-hairline);
+}
+
+.sl-markdown-content details > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Landing page (src/content/docs/index.mdx) */
+.landing {
+  max-width: 68rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+.landing > h2 {
+  margin-top: 4rem;
+}
+
+.landing .split {
+  display: grid;
+  gap: 2rem;
+  margin-top: 1.5rem;
+}
+
+@media (min-width: 50rem) {
+  .landing .split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.landing .split figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.landing .split img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  border: 1px solid var(--sl-color-hairline-light);
+  box-shadow: var(--sl-shadow-md);
+  background: #fff;
+}
+
+.landing .split figcaption {
+  color: var(--sl-color-gray-2);
+}
+
+.landing .split figcaption strong {
+  font-family: var(--art-font-heading);
+  color: var(--sl-color-white);
+}
+
+.landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}

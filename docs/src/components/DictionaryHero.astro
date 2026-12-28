@@ -1,0 +1,163 @@
+---
+import { Image } from 'astro:assets';
+import { LinkButton } from '@astrojs/starlight/components';
+
+import wordmarkLight from '../assets/brand/wordmark-light.svg';
+import wordmarkDark from '../assets/brand/wordmark-dark.svg';
+import vapor from '../assets/screenshots/theme-vapor.png';
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="entry">
+    <h1 id="hero-title">
+      <img class="light-only" src={wordmarkLight.src} alt="Articulate" width="360" />
+      <img class="dark-only" src={wordmarkDark.src} alt="Articulate" width="360" />
+    </h1>
+    <p class="pronunciation">
+      <span class="ipa" lang="en-fonipa">/ɑrˈtɪkyəˌleɪt/</span>
+      <span class="pos">noun, verb</span>
+    </p>
+    <ol class="senses">
+      <li>
+        <span class="num" aria-hidden="true">1.</span>
+        <span class="def">A wonderful blog engine built on Umbraco.</span>
+      </li>
+      <li>
+        <span class="num" aria-hidden="true">2.</span>
+        <span class="def">To say what you mean and publish it, on your own site and in your own theme.</span>
+      </li>
+    </ol>
+    <div class="actions">
+      <LinkButton href="getting-started/installation/" variant="primary" icon="right-arrow">
+        Get started
+      </LinkButton>
+      <LinkButton href="https://github.com/Shazwazza/Articulate" variant="secondary" icon="github">
+        View on GitHub
+      </LinkButton>
+    </div>
+  </div>
+  <figure class="shot">
+    <Image
+      src={vapor}
+      alt="A blog using the built-in Vapor theme: a centred header, a navigation bar with search, and a post teaser."
+      widths={[480, 720, 960]}
+      sizes="(min-width: 64rem) 28rem, 90vw"
+      loading="eager"
+    />
+  </figure>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+    max-width: 68rem;
+    margin-inline: auto;
+    padding: 3rem 1.25rem 2rem;
+  }
+
+  @media (min-width: 62rem) {
+    .hero {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      padding-top: 4.5rem;
+      gap: 3.5rem;
+    }
+  }
+
+  h1 {
+    margin: 0;
+    line-height: 1;
+  }
+
+  h1 img {
+    display: block;
+    height: auto;
+    max-width: 100%;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .pronunciation {
+    margin: 1rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-lg);
+  }
+
+  .ipa {
+    font-style: italic;
+  }
+
+  .pos {
+    font-weight: 600;
+    font-variant: small-caps;
+    letter-spacing: 0.04em;
+    color: var(--sl-color-text-accent);
+  }
+
+  .senses {
+    list-style: none;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+    border-top: 1px solid var(--sl-color-hairline-light);
+    padding-top: 1.25rem;
+    max-width: 34rem;
+  }
+
+  .senses li {
+    display: grid;
+    grid-template-columns: 1.75rem 1fr;
+    align-items: baseline;
+  }
+
+  .num {
+    font-family: var(--art-font-heading);
+    font-weight: 700;
+    color: var(--sl-color-text-accent);
+  }
+
+  .def {
+    font-family: var(--art-font-heading);
+    font-size: var(--sl-text-2xl);
+    line-height: 1.3;
+    color: var(--sl-color-white);
+  }
+
+  .senses li:nth-child(2) .def {
+    font-size: var(--sl-text-lg);
+    font-family: var(--sl-font);
+    color: var(--sl-color-gray-2);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    margin-top: 2rem;
+  }
+
+  .shot {
+    margin: 0;
+  }
+
+  .shot :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0.75rem;
+    border: 1px solid var(--sl-color-hairline-light);
+    box-shadow: var(--sl-shadow-lg);
+    background: #fff;
+  }
+
+  :global(:root[data-theme='dark']) .light-only,
+  :global(:root:not([data-theme='dark'])) .dark-only {
+    display: none;
+  }
+</style>

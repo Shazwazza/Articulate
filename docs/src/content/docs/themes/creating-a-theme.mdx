@@ -1,0 +1,78 @@
+---
+title: Creating a theme
+description: Copy a built-in theme in the Back Office, learn the view models, and package a reusable theme as a Razor Class Library.
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+To create a theme, start with an existing theme that has the features you need and copy its folder. Rename the copied folder to your theme name. A reusable theme can also be packaged as a Razor Class Library - see [Package themes](#package-themes) below.
+
+## Copy a theme from the Back Office
+
+<Steps>
+
+1. In the Umbraco Back Office, open **Settings → Articulate Dashboard → Theme Options**.
+2. Select a built-in theme and enter a new name.
+3. Choose **Create Theme**.
+
+</Steps>
+
+Articulate copies the theme views and assets into the site and creates a README with the next steps. The built-in theme stays unchanged.
+
+After copying, select the new theme on the Articulate blog root and publish it. You need access to the Umbraco Settings section to use Theme Options. The new theme name must not match a built-in theme or an existing user theme.
+
+![Copying a built-in theme from Theme Options](../../../assets/images/theme-copy.webp)
+
+![Selecting the copied theme on the Articulate blog root](../../../assets/images/blog-theme.webp)
+
+## Theme files
+
+Theme views and public assets use separate folders. See [Theme file structure](../theme-file-structure/) for the supported paths and a directory example.
+
+A theme normally contains these views:
+
+- `List.cshtml` - paged posts, category and tag listings, and search results.
+- `Post.cshtml` - a single blog post.
+- `Author.cshtml` - a single author archive.
+- `Tags.cshtml` - an optional tags and categories view.
+- `Authors.cshtml` - an optional authors directory.
+
+Themes can use either `_Layout.cshtml` and `_ViewStart.cshtml`, or the legacy `Master.cshtml` layout convention.
+
+## View models
+
+Articulate supplies a typed model for each main view:
+
+| View             | Model                                    |
+| ---------------- | ---------------------------------------- |
+| `List.cshtml`    | `Articulate.Models.ListModel`            |
+| `Post.cshtml`    | `Articulate.Models.PostModel`            |
+| `Author.cshtml`  | `Articulate.Models.AuthorModel`          |
+| `Tags.cshtml`    | `Articulate.Models.TagListModel`         |
+| `Authors.cshtml` | `Articulate.Models.AuthorDirectoryModel` |
+
+All of these models inherit from `Articulate.Models.IMasterModel` and Umbraco's `IPublishedContent`, so the standard Umbraco helpers stay available. Common properties include `Theme`, `RootBlogNode`, `BlogTitle`, `BlogDescription`, `PageTitle` and `PageDescription`.
+
+The complete model and helper contracts live in the repository:
+
+- [`IMasterModel.cs`](https://github.com/Shazwazza/Articulate/blob/develop/src/Articulate/Models/IMasterModel.cs)
+- [`MasterModel.cs`](https://github.com/Shazwazza/Articulate/blob/develop/src/Articulate/Models/MasterModel.cs)
+- [`PublishedContentExtensions.cs`](https://github.com/Shazwazza/Articulate/blob/develop/src/Articulate/Models/PublishedContentExtensions.cs)
+
+## Partials and comments
+
+Themes can render partial views with the normal Razor helper. Articulate looks for the partial in the active theme first:
+
+```csharp
+@await Html.PartialAsync("CommentsDisqus", Model)
+```
+
+`CommentsDisqus.cshtml` is the built-in partial name. Despite its name, it renders Disqus or Giscus, whichever is configured. Custom themes can use `IsCommentsEnabled`, `IsDisqusEnabled` and `IsGiscusEnabled` when choosing comment markup. See [Comments](../../guides/comments/) for configuration details.
+
+## Package themes
+
+A Razor Class Library can supply a reusable theme by registering `IArticulateThemeDescriptorProvider`. The returned theme key identifies the folder and the value stored by the theme picker.
+
+Keep the key stable and distinctive, because existing blogs store it. Built-in theme names are reserved, and duplicate package keys are ignored.
+
+For a working Razor Class Library theme example, see the [sample theme README](https://github.com/Shazwazza/Articulate/blob/develop/src/Articulate.Theme.Sample/README.md) in the Articulate repository.

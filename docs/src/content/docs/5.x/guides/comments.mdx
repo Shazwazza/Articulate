@@ -1,0 +1,23 @@
+---
+title: Comments
+description: Turn on Disqus comments for an Articulate 5.x blog.
+slug: 5.x/guides/comments
+---
+
+Articulate 5.x supports Disqus comments. Giscus arrived in a later release.
+
+## Enable Disqus
+
+1. Create a [Disqus](https://disqus.com/) account and a site, and note its shortname.
+2. In the Back Office, open your Articulate blog root node.
+3. Enter the shortname in the `disqusShortname` property and publish.
+
+The built-in themes render the comments from their `CommentsDisqus.cshtml` partial. With no shortname set, they show a short note on each post telling you how to turn comments on.
+
+## Facebook comments
+
+The built-in themes also include a `CommentsFacebook.cshtml` partial, but their `Post.cshtml` views have it commented out. The partial itself notes that Facebook comments aren't responsive. If you want it, copy a theme and enable the partial in the copy. See [Creating a theme](../../themes/creating-a-theme/).
+
+## Moving comments between blogs
+
+To take Disqus comments with you when you import a BlogML file, see [Importing and exporting](../importing/#comments).

@@ -1,0 +1,76 @@
+---
+title: Multi-blog and routing
+description: Run more than one Articulate blog in a site, and how Articulate decides which routes exist.
+---
+
+Articulate supports multiple `Articulate` root nodes in the same installation. This page summarizes the routing rules that matter when you run more than one blog.
+
+## Root separation
+
+Multiple Articulate roots can coexist when they're separated by:
+
+- different URL paths
+- different domain assignments
+
+If two Articulate roots resolve to the same path, Articulate expects domain-based disambiguation. In practice that means the roots should use non-overlapping domains.
+
+If two roots would resolve to the same routed path without a safe domain split, publish-time validation blocks the change.
+
+## Optional route surfaces
+
+These root-node settings control optional route surfaces:
+
+- `categoriesUrlName`
+- `tagsUrlName`
+- `searchUrlName`
+
+If any of these values are empty, Articulate doesn't create the corresponding route:
+
+- An empty `categoriesUrlName` turns off the category index and category RSS routes.
+- An empty `tagsUrlName` turns off the tag index and tag RSS routes.
+- An empty `searchUrlName` turns off the search and OpenSearch routes.
+
+This also affects the built-in helpers and current themes. Current themes check whether those routes exist before rendering related links or forms.
+
+The tag and category index pages also need a `Tags.cshtml` view in the active theme. Without one, those pages return `404`. Pages for a single tag or category still work.
+
+## Reserved route segments
+
+Articulate reserves these route segments for built-in endpoints:
+
+- `a-new`
+- `author`
+- `metaweblog`
+- `opensearch`
+- `rss`
+- `rsd`
+- `wlwmanifest`
+
+Reserved segments stop custom route names from shadowing Articulate's built-in endpoints. The `categoriesUrlName`, `tagsUrlName` and `searchUrlName` settings need different values.
+
+## Validation on publish
+
+Before an Articulate root is published, Articulate validates that:
+
+- configured route segments are single URL segments
+- configured route segments don't collide with reserved segments
+- configured route segments don't duplicate each other
+- configured route segments don't collide with required child content route segments
+- roots that share the same routed path are safely separated by domain assignments
+
+If validation fails, Articulate cancels the publish operation and shows the error in the Back Office.
+
+## Required child nodes
+
+Each Articulate root expects these child nodes:
+
+- at least one `ArticulateArchive` node
+- one `ArticulateAuthors` node
+
+Articulate makes sure those nodes exist when a root is created, and publishes them with the root when needed.
+
+## Related pages
+
+- [Configuration](../../reference/configuration/)
+- [Settings reference](../../reference/settings/)
+- [Creating a blog post](../../getting-started/creating-a-blog-post/)

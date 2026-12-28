@@ -1,0 +1,73 @@
+---
+title: Installation
+description: Which Articulate version matches your Umbraco version, and how to install it from NuGet.
+---
+
+import { Aside, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Choose the Articulate major version that matches your Umbraco major version.
+
+| Articulate | Umbraco   | Runtime            | Status                         |
+| ---------- | --------- | ------------------ | ------------------------------ |
+| 8.x        | 18        | .NET 10            | Current                        |
+| 7.x        | 17        | .NET 10            | Current                        |
+| 6.x        | 16 and 17 | .NET 9 and .NET 10 | Deprecated, superseded by 7.x  |
+| 5.x        | 13        | .NET 8             | Legacy (maintenance)           |
+
+Each release needs a recent patch of its Umbraco version. Articulate 7.0.3 needs Umbraco 17.7.2 or later and Articulate 8.0.3 needs Umbraco 18.2.2 or later. Later patch releases may raise the minimum for Umbraco security fixes, so [NuGet](https://www.nuget.org/packages/Articulate) is the source of truth - it lists the exact minimum under Dependencies. If NuGet reports a package downgrade during install, update Umbraco first.
+
+<Aside type="note" title="Using Umbraco 13?">
+  Articulate 5.x is in maintenance mode. These docs cover the current lines. The [5.x documentation](../../5.x/) is written for Umbraco 13.
+</Aside>
+
+## Install from NuGet
+
+Run the command for your Umbraco version in the website project:
+
+<Tabs syncKey="umbraco">
+  <TabItem label="Umbraco 18">
+    ```shell
+    dotnet add package Articulate --version "8.*"
+    ```
+  </TabItem>
+  <TabItem label="Umbraco 17">
+    ```shell
+    dotnet add package Articulate --version "7.*"
+    ```
+  </TabItem>
+</Tabs>
+
+Start the site once. Articulate's package migrations run on first boot and create the document types and a starter blog. Adjust or publish the blog structure afterwards.
+
+The starter blog is a `Blog` root node with an `Articles` archive (holding a `Welcome` post and a `Latte art` post) and an `Authors` node with a sample author.
+
+### Back Office verification
+
+If the install worked, you'll see Articulate in the Back Office in these places.
+
+![Articulate installed in Umbraco Packages](../../../assets/images/installation-articulate-package-installed.webp)
+
+![Articulate Dashboard in the Umbraco Settings section](../../../assets/images/installation-settings-articulate-dashboard.webp)
+
+![Articulate extensions in Umbraco Extension Insights](../../../assets/images/installation-articulate-settings-extension-insights.webp)
+
+## Create a blog manually
+
+If you prefer to set up the blog yourself:
+
+<Steps>
+
+1. Install the Articulate package.
+2. Create an `Articulate` node in the Umbraco content tree.
+3. Publish the blog root and its child nodes.
+
+</Steps>
+
+Articulate configures the `Articulate Authors` and `Articulate Archive` document types as **List view** automatically. On a site upgraded from a legacy Articulate installation, check the document type settings if either node does not appear as a list.
+
+## Next steps
+
+- [Create your first blog post](../creating-a-blog-post/)
+- [Choose or copy a theme](../../themes/installed-themes/)
+- [Set the options your site needs](../../reference/configuration/)
+- [Upgrading from an earlier version](../../guides/upgrading/)

@@ -1,0 +1,49 @@
+---
+title: The Umbraco 13 Back Office
+description: Find the Articulate dashboard, the blog structure and how to create a post in Umbraco 13.
+slug: 5.x/guides/back-office
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+
+import importer from '../../../../assets/images/5.x/v5-umbraco13-blogml-importer.jpg';
+
+This page covers using Articulate 5.x in the Umbraco 13 Back Office.
+
+## Open the Articulate dashboard
+
+1. Sign in to the Umbraco Back Office.
+2. Open the **Settings** section and choose the **Articulate** dashboard. It's headed **Articulate Management**.
+3. Choose the tool you need.
+
+<Image src={importer} alt="The Articulate BlogML importer in the Umbraco 13 Back Office." widths={[480, 720, 960]} sizes="(min-width: 50rem) 46rem, 90vw" />
+
+The dashboard has three tools:
+
+* **BlogML Import** - choose the Articulate blog root, upload a BlogML XML file, then choose whether to overwrite existing posts or publish the imported ones. See [Importing and exporting](../importing/).
+* **BlogML Export** - export blog content to use in another Articulate installation. The exporter can also prepare comments for a Disqus migration.
+* **Theme Options** - copy a built-in theme so you can edit it. See [Creating a theme](../../themes/creating-a-theme/).
+
+<Aside type="note">
+  Some older 5.x installs show the importer under the **Developer** section instead of **Settings**. The 5.2.2 package registers the dashboard in Settings.
+</Aside>
+
+## The blog structure
+
+A blog is made of these content nodes:
+
+* An `Articulate` root node, with the blog title, theme, URL names and other settings. See the [settings reference](../../reference/settings/).
+* At least one `Articulate Archive` node, usually called `Articles`, which holds the posts.
+* One `Articulate Authors` node, which holds the author profiles.
+
+The Authors and Archive document types must use **List view**. Check both under **Settings > Document Types** if their child nodes don't display as lists.
+
+## Create a post
+
+1. Open the **Articles** node below the Articulate root.
+2. Select **Create**.
+3. Choose **Rich Text** or **Markdown**.
+4. Enter the post details and publish it.
+
+For the other ways to publish, see [Creating a blog post](../../getting-started/creating-a-blog-post/).

@@ -1,0 +1,100 @@
+---
+title: Comments
+description: Turn on Disqus or Giscus comments, and bring existing comments across when you import.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Articulate supports Disqus and Giscus comments.
+
+## Disqus
+
+Set the `disqusShortname` property on the Articulate blog root node. When it's set, Disqus comments render on every post where `enableComments` is true. Leave it empty to turn the comment widget off.
+
+## Giscus
+
+Giscus renders comments from GitHub Discussions in a repository you control.
+
+Configure it globally in `appsettings.json` under `Articulate:Comments:Giscus` (see the [settings reference](../../reference/settings/)):
+
+- `dataRepo`, `dataRepoId`, `dataCategory`, `dataCategoryId` - the four required values from [giscus.app](https://giscus.app)
+- `scriptSrc` - optional override for the giscus script URL
+- `allowedCorsOrigins` - origins allowed to load the theme's Giscus stylesheet. It defaults to `https://giscus.app`. Add your own origin if you host Giscus yourself
+- `dataMapping`, `dataStrict`, `dataReactionsEnabled`, `dataEmitMetadata`, `dataInputPosition`, `dataTheme`, `dataLang`, `dataLoading` - optional giscus options
+
+```json
+{
+  "Articulate": {
+    "Comments": {
+      "Giscus": {
+        "DataRepo": "your-name/your-repo",
+        "DataRepoId": "R_kgDO...",
+        "DataCategory": "Announcements",
+        "DataCategoryId": "DIC_kwDO..."
+      }
+    }
+  }
+}
+```
+
+### Per-blog override
+
+Fill all four `giscusRepo`, `giscusRepoId`, `giscusCategory` and `giscusCategoryId` properties on the Articulate root node to override the appsettings values for that blog. A partial override is ignored - it's all four or none - so document type and appsettings values are never mixed.
+
+### Which provider wins?
+
+If both Disqus and Giscus are configured, Disqus wins. Themes pick the provider automatically through `IsCommentsEnabled`.
+
+### Theme stylesheet
+
+Themes can ship `assets/giscus.css`. Articulate serves it at `/articulate/giscus-theme/{theme}` with the CORS headers the giscus iframe requires. Themes without the file fall back to the giscus built-in palette.
+
+For related appsettings, see [Configuration](../../reference/configuration/) and the [settings reference](../../reference/settings/).
+
+## Importing comments
+
+The BlogML importer does not create comments. Turn on **Export Disqus Xml** during the import to get an XML file of the comments, matched to the new posts.
+
+- **Disqus:** import that XML file in Disqus.
+- **Giscus:** Giscus has no import feature. The repository has an example script that copies the comments into GitHub Discussions. See below.
+
+### Caveats
+
+If Giscus is configured in `appsettings.json` and you import a file with comments without turning on **Export Disqus Xml**, the importer logs a warning and those comments are not migrated.
+
+### Example: copy comments to GitHub Discussions
+
+[`build/giscus-migrate.cs`](https://github.com/Shazwazza/Articulate/blob/develop/build/giscus-migrate.cs) is an example command-line script. It is not part of the Articulate package or the Back Office, so treat it as a starting point and try it on a test repository first.
+
+You need:
+
+- a clone of the Articulate repository and the .NET 10 SDK
+- the [GitHub CLI](https://cli.github.com/), signed in with access to the target repository
+- the Disqus XML file from the BlogML import
+
+Leave the Giscus `dataMapping` at `pathname`, which is Articulate's default, and `dataStrict` at `0`. The script does not write the hash that strict matching needs.
+
+Run the script without `--go` first. This prints the plan and changes nothing:
+
+```shell
+dotnet run --file build/giscus-migrate.cs -- <DisqusXmlExport.xml> --mapping pathname
+```
+
+Pathname mapping uses the post URLs in the export, so publish the posts as part of the import. Each printed path must match the path of the live post, without the leading slash.
+
+When the plan looks right, add the repository details and `--go`:
+
+```shell
+dotnet run --file build/giscus-migrate.cs -- <DisqusXmlExport.xml> --mapping pathname --repo <owner/name> --repo-id <id> --category-id <id> --go
+```
+
+What to expect:
+
+- It creates one discussion per post, and one top-level comment per approved comment. Reply threads are flattened, and unapproved comments are skipped.
+- Every comment is posted from your GitHub account. The original author's name and date are added to the text.
+- Comments become plain text, so links and formatting are lost. Email addresses are not copied.
+- If it stops part way, run it again to continue. Comments are paced to stay under GitHub's limits, so large imports take a while.
+
+<Aside type="tip" title="Title mapping">
+  If your Giscus `dataMapping` is `title`, use `--title-suffix " - Blog Name"` instead of `--mapping pathname`. The post title plus the suffix must match the page title exactly. The built-in themes use `Post title - Blog title`. Posts with the same title can't be told apart, so prefer pathname mapping.
+</Aside>

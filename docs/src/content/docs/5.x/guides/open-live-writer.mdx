@@ -1,0 +1,59 @@
+---
+title: Open Live Writer and MetaWeblog
+description: Connect Open Live Writer to an Articulate 5.x blog through the MetaWeblog endpoint.
+slug: 5.x/guides/open-live-writer
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+
+import olw from '../../../../assets/images/5.x/openlivewriter.png';
+
+Articulate supports [Open Live Writer](https://openlivewriter.com/) as a desktop publishing client through the older MetaWeblog XML-RPC protocol. In 5.x the endpoint is always on - there is no setting to turn it on or off.
+
+<Aside type="caution">
+  MetaWeblog requests carry a username and password for direct validation. The endpoint doesn't use the browser-based Back Office login, 2FA or external logins, so keep it on HTTPS. If that's a concern, publish with the Back Office or the Markdown editor instead.
+</Aside>
+
+## Discovery routes
+
+Articulate exposes these routes under each blog root:
+
+* `{blog-root}/rsd/{id}`
+* `{blog-root}/wlwmanifest/{id}`
+* `{blog-root}/metaweblog/{id}`
+
+For a blog rooted at `https://example.com/blog/` with Articulate root node id `1234`:
+
+```text
+https://example.com/blog/rsd/1234
+https://example.com/blog/wlwmanifest/1234
+https://example.com/blog/metaweblog/1234
+```
+
+## Connect Open Live Writer to Articulate
+
+1. Publish your Articulate blog root and confirm the machine running Open Live Writer can reach it.
+2. In Open Live Writer, add a blog account and enter the public blog URL, for example `https://example.com/blog/`.
+3. Sign in with your Umbraco Back Office username and password.
+4. Let Open Live Writer try discovery first.
+
+When discovery succeeds, Open Live Writer reads the RSD document and the WLW manifest to find the MetaWeblog endpoint.
+
+<Image src={olw} alt="Open Live Writer blog options connected to Articulate." widths={[480, 720]} sizes="(min-width: 50rem) 32rem, 90vw" />
+
+## If automatic discovery doesn't work
+
+Discovery needs the theme to render the RSD and manifest link tags. If it can't find them, use the MetaWeblog endpoint directly:
+
+```text
+{blog-root}/metaweblog/{id}
+```
+
+You need the public blog root URL, the Articulate root node id and a valid Umbraco username and password.
+
+If you use a custom theme, keep the discovery metadata in it so the client can find the endpoint.
+
+## Project status
+
+Open Live Writer's established stable Windows release, **0.6.2.0** from **23 May 2017**, is no longer maintained, but it works with Articulate's endpoint. The [Open Live Writer releases](https://github.com/OpenLiveWriter/OpenLiveWriter/releases) page lists the stable Windows client and the newer Windows and macOS ports, which are pre-releases. Test a client before relying on it.

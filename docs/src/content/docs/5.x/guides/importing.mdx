@@ -1,0 +1,54 @@
+---
+title: Importing and exporting
+description: Import posts from a BlogML file, export your blog, and keep your Disqus comments in Articulate 5.x.
+slug: 5.x/guides/importing
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+The BlogML tools are in the Back Office **Settings** section, on the **Articulate** dashboard. See [The Umbraco 13 Back Office](../back-office/).
+
+## BlogML import
+
+The importer asks for:
+
+* **Articulate blog node** - the blog root the posts go into.
+* **BlogMl import file** - the XML file to import.
+* **Overwrite imported posts?** - replace posts that were imported before.
+* **Publish all posts?** - publish the posts as they're imported.
+* **Regex match expression** and **Regex replacement statement** - rewrite text in the imported posts.
+* **Export Disqus Xml** - also produce a Disqus comment file (see below).
+* **Import First Image from Post Attachments** - save the first image attachment on each post as the post image.
+
+Use the regex options to fix links in imported posts. A common case is importing from BlogEngine.Net and rewriting image paths to valid Umbraco media paths.
+
+Upload the exported media and image files from BlogEngine.Net to your Umbraco media library first. This example assumes they live under `/media/articulate-import/`, and that you import from the shazwazza.com blog, where image paths are prefixed with `http://shazwazza.com`. In the match expression, use:
+
+```text
+http://shazwazza\.com/image\.axd\?picture=(.*?)("|')
+```
+
+In the replacement, use:
+
+```text
+/media/articulate-import/$1$2
+```
+
+<Aside type="caution">
+  Articulate 5.x downloads an external first-image attachment with no host allow-list, and imported HTML is stored as it is. Only import files from sources you trust. Later releases add host allow-lists and size limits.
+</Aside>
+
+## Comments
+
+BlogML comments are not imported. To keep Disqus comments when you move a blog, choose **Export Disqus Xml** while importing. Articulate shows a download link for an XML file with the new post IDs, which you can import into Disqus.
+
+## BlogML export
+
+Choose the blog root and submit. The exporter only includes **published** posts. The **Embed images?** option embeds images as base64 data in the file, which is useful if your site isn't reachable over HTTP from the site you're importing into.
+
+## Sample BlogML files
+
+Two sample files are available for trying the importer:
+
+* [Sample 1](../../../samples/BlogMLSample1.xml)
+* [Sample 2](../../../samples/BlogMLSample2.xml)

@@ -1,0 +1,127 @@
+---
+title: Upgrading Articulate
+description: Move from Articulate 5 on Umbraco 13 to Articulate 6, 7 or 8, and what changes for themes, editors and BlogML.
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+Use this page when upgrading from Articulate 5 on Umbraco 13 to Articulate 6, 7 or 8. It covers upgrade-specific changes, with more detail for sites with custom themes or editor settings.
+
+For a short upgrade checklist, see the [last section](#quick-upgrade-checklist). For the package-to-Umbraco compatibility matrix and install commands, see [Installation](../../getting-started/installation/).
+
+Articulate 5 and later starter content uses the `VAPOR` theme. Upgrades keep the theme value already stored on the blog root.
+
+<Aside type="caution" title="MetaWeblog is off by default">
+  MetaWeblog and Open Live Writer routes are disabled by default in current versions. The desktop integration uses direct username and password validation rather than the current Back Office OAuth and 2FA flow. If an existing site uses desktop publishing, set `Articulate:EnableMetaWeblog` to `true` and restart the application after upgrading.
+</Aside>
+
+## Big changes in 6, 7 and 8
+
+### Package layout
+
+Articulate 6, 7 and 8 ship as the main `Articulate` package, with the Back Office extension and static assets included.
+
+### Theme structure
+
+Theme customization no longer fits the old one-package-folder model. The current layout:
+
+- Copied and custom theme views live in the site's Articulate theme views folder.
+- Copied and custom theme assets live in the matching public Articulate theme assets folder.
+- Older themes that put views directly under the theme root still resolve as a legacy path, for compatibility.
+
+See [Theme file structure](../../themes/theme-file-structure/) for the exact paths.
+
+### Optional theme layout modernization
+
+Older Articulate themes (and the current built-in themes) use a `Master.cshtml` layout. Every page view sets `Layout = "Master.cshtml"` explicitly. There's no `_ViewStart.cshtml`.
+
+Existing themes can keep using this convention. New and copied themes may use the standard ASP.NET Core Razor layout pattern instead:
+
+1. Add `_ViewStart.cshtml` containing `Layout = "_Layout.cshtml";`.
+2. Rename or replace `Master.cshtml` with `_Layout.cshtml`.
+3. Remove the per-page `Layout = "Master.cshtml"` lines. Razor applies `_Layout.cshtml` automatically through `_ViewStart.cshtml`.
+
+The repository includes an optional **Sample** theme for developers. It isn't included in the main Articulate package.
+
+### Theme copying
+
+Copy a built-in theme, but give it a name that doesn't match a built-in theme name.
+
+### Umbraco 13 specifics
+
+On Umbraco 13, older Articulate 5 installs may need pending migrations run and the `Articulate Image Picker` data type saved once. This repairs bundled demo-media references.
+
+### Custom theme upgrade checklist
+
+Older Articulate themes may need one or more of these changes when upgrading to Articulate 6, 7 or 8:
+
+- Views and assets moved into the paths in [Theme file structure](../../themes/theme-file-structure/).
+- Legacy `Html` and `Url` helpers replaced with the current model extension methods.
+- Partial rendering switched to `Html.PartialAsync`.
+- URL-bearing CSS values passed through the current safe CSS helpers.
+- `CommentsDisqus.cshtml` remains the comment partial. See [Comments](../comments/).
+- An `Authors.cshtml` view added, if the authors directory should be displayed.
+
+### Authors directory
+
+In older Articulate versions, `redirectArchive` also redirected the `/authors/` path. Current versions narrow its scope: `redirectArchive` controls only archive and list duplicate pages. If the active theme provides `Authors.cshtml`, `/authors/` renders the authors directory. Otherwise `/authors/` redirects to the blog root.
+
+### Rich text editor migration
+
+Articulate keeps the existing rich-text schema. On first boot, it switches the editor to TipTap only when TinyMCE isn't available. This preserves the `ArticulateRichText` content type. The UI uses TipTap only when the TinyMCE package is absent.
+
+To keep TinyMCE, install the [TinyMCE.Umbraco](https://github.com/ProWorksCorporation/TinyMCE-Umbraco) package before starting your site. When TinyMCE is registered, Articulate skips the UI migration and keeps that installation's TinyMCE configuration. Umbraco records the migration step as complete and doesn't run it again, so install the package before the first upgrade run.
+
+If TinyMCE.Umbraco isn't installed before the upgrade, Articulate converts TinyMCE to TipTap using its default settings. Existing custom TipTap configuration is preserved. When TinyMCE stays installed, Umbraco uses its saved settings.
+
+The 7.0.0 and 8.0.0 migration also moves an `ArticulateRichText` data type that still has the Articulate 6.x default TipTap configuration to the fuller default (headings, code blocks, tables and more). It skips the update when TinyMCE.Umbraco is installed.
+
+Articulate creates excerpts from saved post content. It removes HTML, shortens the text, and keeps it to about 200 characters.
+
+BlogML, MetaWeblog and Disqus exports use the saved rich-text HTML. When a post is published, Umbraco renders its configured rich-text blocks.
+
+#### Rich-text behavior after the migration
+
+The migration changes the `ArticulateRichText` editor to TipTap. Block support is optional:
+
+- **Post body** renders configured rich-text blocks. Enable the block extension in **Settings → Data Types → ArticulateRichText**.
+- **Auto-generated excerpts** use text and skip block content.
+
+### BlogML and rich text
+
+BlogML stores HTML and doesn't preserve the TipTap document structure or blocks. Articulate handles each post format like this:
+
+- **Markdown posts:** Articulate reads the stored Markdown and converts it to HTML for the BlogML export.
+- **Rich-text posts:** Articulate exports the stored `richText` HTML and turns internal links and images into absolute URLs. It doesn't export the content of rich-text blocks.
+- **BlogML imports:** Articulate reads HTML or text, passes it to Umbraco's HTML sanitizer, and saves it in `richText`. See [HTML sanitizing](../../reference/configuration/#html-sanitizing). It doesn't restore TipTap blocks or editor structure.
+- **Post images:** with **Import First Image from Post Attachments** on, Articulate selects the first `image/*` attachment, validates it, saves it to the media library, and sets `postImage`. An external image also needs an allowed host and a successful download.
+
+Inline media that isn't selected as the post image needs a separate copy and URL update.
+
+### Search and snippet output
+
+Search snippets and list-view excerpts follow the same pattern: Articulate derives the public snippet from rendered markup.
+
+## Quick upgrade checklist
+
+<Steps>
+
+1. Upgrade the Umbraco platform to a supported Articulate target.
+2. Install the current `Articulate` package.
+3. Move Articulate configuration into `appsettings.json`.
+4. Set `UmbracoApplicationUrl`.
+5. Configure Markdown editor authentication if you use `/a-new/`. See [Markdown editor authentication](../markdown-editor-authentication/).
+6. Review custom themes for path, helper and layout changes. Moving a legacy `Master.cshtml` theme to `_Layout.cshtml` and `_ViewStart.cshtml` is optional.
+7. If you need to keep TinyMCE, install [TinyMCE.Umbraco](https://github.com/ProWorksCorporation/TinyMCE-Umbraco) before starting. Articulate skips the TipTap UI migration automatically when TinyMCE is registered.
+8. Decide whether to upgrade in place or use BlogML export and import.
+9. Plan a separate migration for `media/articulate` and any inline images the BlogML import doesn't handle.
+
+</Steps>
+
+## Related pages
+
+- [Installation](../../getting-started/installation/)
+- [Configuration](../../reference/configuration/)
+- [Importing and exporting](../importing/)
+- [Creating a theme](../../themes/creating-a-theme/)
+- [Known issues](../../reference/known-issues/)
