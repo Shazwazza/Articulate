@@ -36,6 +36,12 @@ If you prefer to set up the blog yourself:
 
 The **Articulate Authors** and **Articulate Archive** document types need **List view**. Articulate sets this when it installs. If either node doesn't show its children as a list, check the two document types under **Settings > Document Types**.
 
+## Umbraco Cloud and Umbraco Deploy
+
+On Umbraco Cloud, a fresh clone of a project that already has Articulate imports Articulate's document types and starter blog again on first start. Umbraco Deploy then writes `.uda` files for that schema, which can clash with the schema you restore from Cloud ([#437](https://github.com/Shazwazza/Articulate/issues/437)).
+
+Umbraco 13 has the same `PackageMigration` settings that turn this import off on a clone. See [Umbraco Cloud and Umbraco Deploy](../../../getting-started/installation/#umbraco-cloud-and-umbraco-deploy) in the current docs for the settings and when to use them, and Umbraco 13's [Package Migration settings](https://docs.umbraco.com/umbraco-cms/13.latest/reference/configuration/packagemigrationsettings). Articulate 5.x has no other migrations, so the package import is the only step this affects.
+
 ## Next steps
 
 * [Find your way around the Back Office](../../guides/back-office/)
