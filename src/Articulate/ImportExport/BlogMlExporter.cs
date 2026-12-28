@@ -375,11 +375,12 @@ namespace Articulate.ImportExport
 
         private static BlogMLPost CreateBlogMlPost(IContent child, string content, Uri postUrl)
         {
-            var slug = child.GetValue<string>(Constants.Conventions.Content.UrlName);
+            // post-name has to match the published URL, so slug or name changes that are only saved aren't exported.
+            var slug = child.GetValue<string>(Constants.Conventions.Content.UrlName, published: true);
             return new BlogMLPost
             {
                 Id = child.Key.ToString(),
-                Name = new BlogMLTextConstruct(string.IsNullOrWhiteSpace(slug) ? child.Name : slug),
+                Name = new BlogMLTextConstruct(string.IsNullOrWhiteSpace(slug) ? child.PublishName : slug),
                 Title = new BlogMLTextConstruct(child.Name),
                 ApprovalStatus = BlogMLApprovalStatus.Approved,
                 PostType = BlogMLPostType.Normal,

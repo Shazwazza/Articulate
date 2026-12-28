@@ -4,9 +4,11 @@ using System.Xml.Linq;
 using Articulate.ImportExport;
 using Articulate.Services;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Moq;
 using NUnit.Framework;
 using Umbraco.Cms.Core;
+using Umbraco.Cms.Core.Configuration.Models;
 using Umbraco.Cms.Core.Hosting;
 using Umbraco.Cms.Core.IO;
 using Umbraco.Cms.Core.Media;
@@ -55,8 +57,9 @@ namespace Articulate.Tests.ImportExport
         public async Task Export_and_import_preserve_the_title_and_use_the_custom_slug_when_set(string? slug, string expectedName)
         {
             using var source = new ExportFixture();
-            IContent post = source.AddPost(source.AddArchive(), "Updated title", published: true);
+            IContent post = source.AddPost(source.AddArchive(), "Updated title");
             post.SetValue(Constants.Conventions.Content.UrlName, slug);
+            source.Publish(post);
 
             XDocument document = await source.ExportAsync();
             Assert.That(document.Descendants(BlogMl + "post-name").Single().Value, Is.EqualTo(expectedName));
@@ -66,6 +69,47 @@ namespace Articulate.Tests.ImportExport
             IContent imported = destination.Posts.Single();
             Assert.That(imported.Name, Is.EqualTo(post.Name));
             Assert.That(imported.GetValue<string>(Constants.Conventions.Content.UrlName), Is.EqualTo(expectedName));
+        }
+
+        [Test]
+        public async Task Export_keeps_the_published_custom_slug_until_a_slug_change_is_published()
+        {
+            using var source = new ExportFixture();
+            IContent post = source.AddPost(source.AddArchive(), "Stable title");
+            post.SetValue(Constants.Conventions.Content.UrlName, "old-slug");
+            source.Publish(post);
+            post.SetValue(Constants.Conventions.Content.UrlName, "new-slug");
+
+            await AssertRoundTripSlugAsync(source, post, "old-slug");
+
+            source.Publish(post);
+            await AssertRoundTripSlugAsync(source, post, "new-slug");
+        }
+
+        [Test]
+        public async Task Export_keeps_the_published_name_until_a_first_slug_and_rename_are_published()
+        {
+            using var source = new ExportFixture();
+            IContent post = source.AddPost(source.AddArchive(), "Published title");
+            source.Publish(post);
+            post.Name = "Edited title";
+            post.SetValue(Constants.Conventions.Content.UrlName, "first-slug");
+
+            await AssertRoundTripSlugAsync(source, post, "Published title");
+
+            source.Publish(post);
+            await AssertRoundTripSlugAsync(source, post, "first-slug");
+        }
+
+        private static async Task AssertRoundTripSlugAsync(ExportFixture source, IContent post, string expectedSlug)
+        {
+            XDocument document = await source.ExportAsync();
+            XElement exported = document.Descendants(BlogMl + "post").Single(x => (string?)x.Attribute("id") == post.Key.ToString());
+            Assert.That(exported.Element(BlogMl + "post-name")?.Value, Is.EqualTo(expectedSlug));
+
+            using var destination = new BlogMlImporterTests.ImportFixture();
+            await destination.ImportAsync(document);
+            Assert.That(destination.Posts.Single().GetValue<string>(Constants.Conventions.Content.UrlName), Is.EqualTo(expectedSlug));
         }
 
         [Test]
@@ -202,9 +246,23 @@ namespace Articulate.Tests.ImportExport
             public IContent AddPost(IContent archive, string name, bool published = false)
             {
                 IContent post = AddContent(name, archive.Id, ArticulateConstants.ContentType.ArticulateRichText);
-                ((Content)post).Published = published;
                 post.SetValue("richText", "<p>Content</p>");
+                if (published)
+                {
+                    Publish(post);
+                }
+
                 return post;
+            }
+
+            // ContentService.Publish snapshots the edited values with PublishCulture, then DocumentRepository
+            // records the publish. Later edits that aren't published only change the edited values.
+            public void Publish(IContent content)
+            {
+                var cultureImpacts = new CultureImpactFactory(Mock.Of<IOptionsMonitor<ContentSettings>>(x => x.CurrentValue == new ContentSettings()));
+                Assert.That(content.PublishCulture(cultureImpacts.ImpactInvariant(), DateTime.UtcNow, new PropertyEditorCollection(new DataEditorCollection(() => []))), Is.True);
+                content.Published = true;
+                content.PublishName = content.Name;
             }
 
             public async Task<XDocument> ExportAsync()

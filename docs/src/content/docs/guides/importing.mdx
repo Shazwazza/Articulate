@@ -59,7 +59,7 @@ The importer does not migrate comments automatically. When Giscus is the configu
 
 The BlogML exporter only includes **published** posts. It skips drafts and unpublished content, and can't export them. Links and images inside rich-text posts are written as absolute URLs, but the content of rich-text blocks is not exported.
 
-If you've set a custom slug, Articulate exports it as `post-name` so you keep it when you import the post. Otherwise, `post-name` uses the post title.
+Articulate exports each post's published slug as `post-name`, so the imported post keeps the URL it has on your site. If a post doesn't have a custom slug, `post-name` uses its published title. Saved changes to the slug or title only change `post-name` after you publish them.
 
 ## Upload and request limits
 
