@@ -131,6 +131,12 @@ body .demo-blog {
 	align-items: center;
 }
 
+/* Comment embeds are full width, but as flex items they shrink unless given a width. */
+.demo-blog #disqus_thread,
+.demo-blog #comments {
+	width: 100%;
+}
+
 /* Search page styling */
 .search-card {
 	width: 100%;
