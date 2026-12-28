@@ -154,4 +154,4 @@ Install with the lane-matched tag (`@umbraco-cms/mcp-dev@17` for the v17 lane, `
 
 Use MCP for interactive Management API tasks. Use the shared E2E suite for repeatable behaviour checks.
 
-> The `umbraco-articulate` OpenID client is **not** the right credential here. It is the Markdown Editor's browser-side OAuth client (see [Markdown Editor Authentication](https://github.com/Shazwazza/Articulate/wiki/Markdown-Editor-Authentication)), not an API user client-credentials identity.
+> The `umbraco-articulate` OpenID client is **not** the right credential here. It is the Markdown Editor's browser-side OAuth client (see [Markdown Editor Authentication](https://shazwazza.github.io/Articulate/guides/markdown-editor-authentication/)), not an API user client-credentials identity.

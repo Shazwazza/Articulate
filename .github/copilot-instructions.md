@@ -41,10 +41,11 @@ dotnet run --file build/test.cs -- fresh --lane v17
 - `src/Articulate.Theme.Sample` - sample theme package for the test sites.
 - `src/Articulate.Tests.Website` - local Umbraco site (`build.cs site`).
 - `docker/` - container test site; `build/` - build utilities.
+- `docs/` - Astro Starlight documentation site published to GitHub Pages (own `package.json` and `pnpm-lock.yaml`, independent of the `src/` client).
 
 ## Docs
 
-README.md is for users, DEVELOP.md covers setup and lane compatibility, BUILD.md covers build, CI, lock files and API generation, and CONTRIBUTING.md covers the workflow. Link to them rather than repeating them. If you change behaviour they describe, update them and these agent files (`.github/copilot-instructions.md`, `.github/instructions/`, `.github/skills/`).
+README.md is for users, DEVELOP.md covers setup and lane compatibility, BUILD.md covers build, CI, lock files and API generation, and CONTRIBUTING.md covers the workflow. The hosted user docs live in `docs/` (https://shazwazza.github.io/Articulate/); DEVELOP.md "Documentation site" covers running and versioning them. Link to these files rather than repeating them. If you change behaviour they describe, update them and these agent files (`.github/copilot-instructions.md`, `.github/instructions/`, `.github/skills/`).
 
 ## Reviewing
 
