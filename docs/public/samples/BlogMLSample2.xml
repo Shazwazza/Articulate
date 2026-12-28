@@ -14,7 +14,7 @@
     </category>
   </categories>
   <posts>
-    <post id="1" date-created="2024-02-05T11:00:00" date-modified="2024-02-05T11:00:00" approved="true" post-url="/2024/02/05/a-post-with-an-image/" type="normal" hasexcerpt="true" views="0">
+    <post id="101" date-created="2024-02-05T11:00:00" date-modified="2024-02-05T11:00:00" approved="true" post-url="/2024/02/05/a-post-with-an-image/" type="normal" hasexcerpt="true" views="0">
       <title type="text">A post with an image</title>
       <content type="text"><![CDATA[<p>This post has an embedded image attachment, which the importer saves to the media library and uses as the post image.</p><p>The image is a small coloured rectangle generated for this sample.</p>]]></content>
       <excerpt type="text"><![CDATA[A short excerpt that the importer keeps as the post summary.]]></excerpt>
@@ -30,7 +30,7 @@
         <author ref="1" />
       </authors>
     </post>
-    <post id="2" date-created="2024-02-15T09:20:00" date-modified="2024-02-15T09:20:00" approved="true" post-url="/2024/02/15/a-post-without-an-image/" type="normal" hasexcerpt="false" views="0">
+    <post id="102" date-created="2024-02-15T09:20:00" date-modified="2024-02-15T09:20:00" approved="true" post-url="/2024/02/15/a-post-without-an-image/" type="normal" hasexcerpt="false" views="0">
       <title type="text">A post without an image</title>
       <content type="text"><![CDATA[<p>Posts that have no attachment import without a post image.</p>]]></content>
       <post-name type="text">A post without an image</post-name>

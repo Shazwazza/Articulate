@@ -111,7 +111,7 @@ builder.Services.Configure<IISServerOptions>(options =>
 
 ## Sample BlogML files
 
-Two small sample BlogML files are available for trying the importer. All the names, addresses and content in them are made up.
+Two small sample BlogML files are available for trying the importer. All the names, addresses and content in them are made up. The importer matches posts to earlier imports by their BlogML post ID, so the samples use different IDs and you can import both into the same blog.
 
 - [Sample 1](../../samples/BlogMLSample1.xml) has two authors, nested categories, three posts and two comments (one unapproved). The comments show that the importer skips them.
-- [Sample 2](../../samples/BlogMLSample2.xml) has two posts, one with an embedded image and an excerpt. The importer saves the image to the media library and uses it as the post image.
+- [Sample 2](../../samples/BlogMLSample2.xml) has two posts, one with an embedded image and an excerpt. The importer only saves the image to the media library, and uses it as the post image, when **Import First Image from Post Attachments** is on. It's off by default.

@@ -48,7 +48,7 @@ Choose the blog root and submit. The exporter only includes **published** posts.
 
 ## Sample BlogML files
 
-Two small sample files are available for trying the importer. All the names, addresses and content in them are made up.
+Two small sample files are available for trying the importer. All the names, addresses and content in them are made up. The importer matches posts to earlier imports by their BlogML post ID, so the samples use different IDs and you can import both into the same blog.
 
 * [Sample 1](../../../samples/BlogMLSample1.xml) has two authors, nested categories, three posts and two comments (one unapproved). The comments show that the importer skips them.
-* [Sample 2](../../../samples/BlogMLSample2.xml) has two posts, one with an embedded image and an excerpt. With **Import First Image from Post Attachments** ticked, the image is saved as that post's image.
+* [Sample 2](../../../samples/BlogMLSample2.xml) has two posts, one with an embedded image and an excerpt. The image is only saved as that post's image when **Import First Image from Post Attachments** is ticked. It's off by default.
