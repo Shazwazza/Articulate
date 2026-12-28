@@ -27,6 +27,16 @@ Each lane has its own `bin/<lane>/` and `obj/<lane>/`, so lanes build back to ba
 
 The workflow runs on pull requests targeting any branch when they are opened, updated, reopened or labelled. Push builds run on `develop`, `main`, `release/**` and `v*` tags. Use **Run workflow** for a feature branch without a PR. Superseded PR and `develop` runs are cancelled. Push runs on release branches and tags are not cancelled by later runs.
 
+### Docs site workflow
+
+`.github/workflows/docs.yml` is a separate workflow that builds and publishes the Starlight docs in `docs/`. See [DEVELOP.md](DEVELOP.md#documentation-site) for working on the docs locally.
+
+- Pull requests that touch `docs/**` or the workflow itself get a build only. Pushes to `develop` that touch the same paths build and deploy. **Run workflow** republishes `develop` on demand.
+- The build job (Node 24, pnpm from `docs/package.json`) runs `pnpm run build`, which type-checks, builds the site and fails on broken internal links.
+- The deploy job runs only for `develop` in `Shazwazza/Articulate`. It uses the `github-pages` environment with `pages: write` and `id-token: write`, and publishes to https://shazwazza.github.io/Articulate/. The repository needs **Settings > Pages > Source: GitHub Actions**.
+- To move the site to a custom domain, set `DOCS_SITE` and `DOCS_BASE` in the workflow's build step (see `docs/astro.config.mjs`) and add the domain in the Pages settings.
+- `build.yml` still runs on docs-only pull requests, because it has no path filter.
+
 ### CI jobs and E2E
 
 Both lanes build, run unit tests and inspect packages. Each build job uploads its packages as a one-day `lane-packages-<lane>` artefact.
