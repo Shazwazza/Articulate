@@ -585,6 +585,10 @@ body .demo-blog {
 	padding-left: 48px;
 }
 
+.demo-blog .demo-back {
+	display: none;
+}
+
 .demo-blog--blogpost .demo-back {
 	display: block;
 	position: absolute;
@@ -768,10 +772,6 @@ body .demo-blog {
 
 .demo-blog .mdl-card h4 a {
 	font-weight: inherit;
-}
-
-.demo-blog .demo-back {
-	display: none;
 }
 
 .demo-blog .mdl-card__title.post-header--no-image {
