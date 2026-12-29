@@ -32,7 +32,7 @@ namespace Articulate.Tests.ImportExport
         {
             var publishedDate = new DateTime(2014, 3, 21, 0, 56, 0);
             Mock<IContent> post = new();
-            post.Setup(x => x.GetValue<DateTime>("publishedDate", null, null, false)).Returns(publishedDate);
+            post.Setup(x => x.GetValue<DateTime>("publishedDate", null, null, true)).Returns(publishedDate);
             post.SetupGet(x => x.CreateDate).Returns(new DateTime(2023, 11, 2, 15, 50, 9));
 
             Assert.That(BlogMlExporter.GetPostDate(post.Object), Is.EqualTo(publishedDate));
@@ -43,7 +43,7 @@ namespace Articulate.Tests.ImportExport
         {
             var createDate = new DateTime(2023, 11, 2, 15, 50, 9);
             Mock<IContent> post = new();
-            post.Setup(x => x.GetValue<DateTime>("publishedDate", null, null, false)).Returns(default(DateTime));
+            post.Setup(x => x.GetValue<DateTime>("publishedDate", null, null, true)).Returns(default(DateTime));
             post.SetupGet(x => x.CreateDate).Returns(createDate);
 
             Assert.That(BlogMlExporter.GetPostDate(post.Object), Is.EqualTo(createDate));
@@ -76,6 +76,28 @@ namespace Articulate.Tests.ImportExport
             Assert.That(document.Descendants(BlogMl + "post").SelectMany(x => x.Element(BlogMl + "categories")!.Elements()).Select(x => (string?)x.Attribute("ref")), Is.EquivalentTo(new[] { "1", "1", "2" }));
         }
 
+
+        [Test]
+        public async Task Export_uses_published_title_and_body_not_unpublished_edits()
+        {
+            using var fixture = new ExportFixture();
+            IContent archive = fixture.AddArchive();
+            IContent richText = fixture.AddPost(archive, "Stable title", published: true);
+            fixture.EditPost(richText, "Draft title", "richText", "<p>Draft-only body.</p>");
+            IContent markdown = fixture.AddMarkdownPost(archive, "Stable markdown", published: true);
+            fixture.EditPost(markdown, "Draft markdown", "markdown", "Draft-only markdown.");
+
+            XDocument document = await fixture.ExportAsync();
+
+            string[] titles = document.Descendants(BlogMl + "post")
+                .Select(x => x.Element(BlogMl + "title")!.Value)
+                .ToArray();
+            Assert.That(titles, Is.EquivalentTo(new[] { "Stable title", "Stable markdown" }));
+            Assert.That(document.ToString(), Does.Not.Contain("Draft"));
+            Assert.That(document.ToString(), Does.Contain("Content"));
+            Assert.That(document.ToString(), Does.Contain("Markdown content"));
+        }
+
         private sealed class ExportFixture : IDisposable
         {
             private readonly string _tempRoot = Path.Combine(Path.GetTempPath(), "articulate-export-" + Guid.NewGuid().ToString("N"));
@@ -98,7 +120,8 @@ namespace Articulate.Tests.ImportExport
                 IContentType archiveType = CreateType(helper, ArticulateConstants.ContentType.ArticulateArchive, 2);
                 IContentType postType = CreateType(helper, ArticulateConstants.ContentType.ArticulateRichText, 3);
                 IContentType authorsType = CreateType(helper, ArticulateConstants.ContentType.ArticulateAuthors, 4);
-                foreach (IContentType type in new[] { rootType, archiveType, postType, authorsType })
+                IContentType markdownType = CreateType(helper, ArticulateConstants.ContentType.ArticulateMarkdown, 5);
+                foreach (IContentType type in new[] { rootType, archiveType, postType, authorsType, markdownType })
                 {
                     _types[type.Alias] = type;
                     types.Setup(x => x.Get(type.Alias)).Returns(type);
@@ -165,12 +188,13 @@ namespace Articulate.Tests.ImportExport
                     UrlProvider.Object,
                     sql.Object,
                     NullLogger<BlogMlExporter>.Instance,
-                    Mock.Of<IArticulateMarkdownConverter>(),
+                    MarkdownConverter.Object,
                     Mock.Of<IJsonSerializer>(),
                     Mock.Of<IImageUrlTokenGenerator>());
             }
 
             public Mock<IContentService> ContentService { get; } = new();
+            public Mock<IArticulateMarkdownConverter> MarkdownConverter { get; } = new();
             public Mock<ITagService> TagService { get; } = new();
             public Mock<IPublishedUrlProvider> UrlProvider { get; } = new();
             public ArticulateTempFileSystem TempFiles { get; }
@@ -185,7 +209,33 @@ namespace Articulate.Tests.ImportExport
                 IContent post = AddContent(name, archive.Id, ArticulateConstants.ContentType.ArticulateRichText);
                 ((Content)post).Published = published;
                 post.SetValue("richText", "<p>Content</p>");
+                Publish(post, name, "richText");
                 return post;
+            }
+
+            public IContent AddMarkdownPost(IContent archive, string name, bool published = false)
+            {
+                IContent post = AddContent(name, archive.Id, ArticulateConstants.ContentType.ArticulateMarkdown);
+                ((Content)post).Published = published;
+                post.SetValue("markdown", "Markdown content");
+                Publish(post, name, "markdown");
+                return post;
+            }
+
+            // Simulates saving edits on a live post without publishing them.
+            public void EditPost(IContent post, string name, string property, string value)
+            {
+                post.Name = name;
+                post.SetValue(property, value);
+            }
+
+            private static void Publish(IContent post, string name, string property)
+            {
+                ((Content)post).PublishName = name;
+                foreach (IPropertyValue value in post.Properties[property]!.Values)
+                {
+                    value.PublishedValue = value.EditedValue;
+                }
             }
 
             public async Task<XDocument> ExportAsync()
@@ -193,6 +243,8 @@ namespace Articulate.Tests.ImportExport
                 TagService.Setup(x => x.GetTagsForEntity(It.IsAny<int>(), It.IsAny<string>()))
                     .Returns<int, string, string?>((id, group, _) => group == "categories" && Categories.TryGetValue(id, out ITag[]? values) ? values : []);
                 TagService.Setup(x => x.GetAllContentTags("categories")).Returns(() => AllCategories);
+                MarkdownConverter.Setup(x => x.ToHtml(It.IsAny<string>()))
+                    .Returns<string>(markdown => "<p>" + markdown + "</p>");
                 UrlProvider.Setup(x => x.GetUrl(It.IsAny<int>(), It.IsAny<UrlMode>(), It.IsAny<string?>(), It.IsAny<Uri?>()))
                     .Returns<int, UrlMode, string?, Uri?>((id, _, _, _) => "https://example.test/" + id);
 
@@ -240,7 +292,7 @@ namespace Articulate.Tests.ImportExport
             {
                 var type = new ContentType(helper, -1) { Id = id, Alias = alias, Name = alias };
                 IDataType dataType = Mock.Of<IDataType>();
-                foreach (string property in new[] { "blogTitle", "blogDescription", "richText", "excerpt", "author", "publishedDate" })
+                foreach (string property in new[] { "blogTitle", "blogDescription", "richText", "markdown", "excerpt", "author", "publishedDate" })
                 {
                     type.AddPropertyType(new PropertyType(helper, dataType, property));
                 }

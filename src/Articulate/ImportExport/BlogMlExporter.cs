@@ -274,7 +274,7 @@ namespace Articulate.ImportExport
 
             BlogMLPost blogMlPost = CreateBlogMlPost(child, content, postUrl);
 
-            AssignAuthorToPost(blogMlPost, blogMlDoc, child.GetValue<string>("author"));
+            AssignAuthorToPost(blogMlPost, blogMlDoc, GetPublishedValue<string>(child, "author"));
             AssignCategoriesToPost(blogMlPost, child, categoryGroup, usedCategories);
             AssignTagsToPost(blogMlPost, child, tagGroup);
             AttachPostImage(blogMlPost, child, postAbsoluteUrl, exportImagesAsBase64);
@@ -289,7 +289,7 @@ namespace Articulate.ImportExport
                 // Block placeholders are dropped. Block expansion is editor-specific
                 // and should be added only when BlogML can represent those structures explicitly.
                 return GetRichTextHtml(
-                    child.GetValue<string>("richText"),
+                    GetPublishedValue<string>(child, "richText"),
                     jsonSerializer,
                     urlProvider,
                     imageUrlTokenGenerator,
@@ -300,7 +300,7 @@ namespace Articulate.ImportExport
             {
                 // Markdown exports as sanitized HTML because BlogML content is HTML-oriented.
                 // MDX/component syntax is intentionally unsupported by the current Markdown converter.
-                var markdown = child.GetValue<string>("markdown");
+                var markdown = GetPublishedValue<string>(child, "markdown");
                 return markdown is not null ? articulateMarkdownConverter.ToHtml(markdown) : string.Empty;
             }
 
@@ -378,14 +378,14 @@ namespace Articulate.ImportExport
             return new BlogMLPost
             {
                 Id = child.Key.ToString(),
-                Name = new BlogMLTextConstruct(child.Name),
-                Title = new BlogMLTextConstruct(child.Name),
+                Name = new BlogMLTextConstruct(GetPublishedName(child)),
+                Title = new BlogMLTextConstruct(GetPublishedName(child)),
                 ApprovalStatus = BlogMLApprovalStatus.Approved,
                 PostType = BlogMLPostType.Normal,
                 CreatedOn = GetPostDate(child),
                 LastModifiedOn = child.UpdateDate,
                 Content = new BlogMLTextConstruct(content, BlogMLContentType.Html),
-                Excerpt = new BlogMLTextConstruct(child.GetValue<string>("excerpt")),
+                Excerpt = new BlogMLTextConstruct(GetPublishedValue<string>(child, "excerpt")),
                 Url = postUrl
             };
         }
@@ -399,9 +399,18 @@ namespace Articulate.ImportExport
         /// </remarks>
         internal static DateTime GetPostDate(IContent post)
         {
-            DateTime publishedDate = post.GetValue<DateTime>("publishedDate");
+            DateTime publishedDate = GetPublishedValue<DateTime>(post, "publishedDate");
             return publishedDate == default ? post.CreateDate : publishedDate;
         }
+
+        // Only published posts are exported, so every value read for a post must be the
+        // published one: GetValue without `published: true` returns the edited value,
+        // which would leak saved-but-unpublished changes into the export.
+        private static TValue GetPublishedValue<TValue>(IContent content, string propertyTypeAlias) =>
+            content.GetValue<TValue>(propertyTypeAlias, null, null, published: true);
+
+        private static string GetPublishedName(IContent content) =>
+            string.IsNullOrWhiteSpace(content.PublishName) ? content.Name : content.PublishName;
 
         private static void AssignAuthorToPost(BlogMLPost blogMlPost, BlogMLDocument blogMlDoc, string? authorName)
         {
@@ -522,7 +531,7 @@ namespace Articulate.ImportExport
                 return false;
             }
 
-            var value = content.GetValue<string>("postImage");
+            var value = GetPublishedValue<string>(content, "postImage");
             if (string.IsNullOrWhiteSpace(value))
             {
                 return false;
