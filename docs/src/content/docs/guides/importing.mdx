@@ -57,7 +57,11 @@ The importer does not migrate comments automatically. When Giscus is the configu
 
 ## BlogML export
 
-The BlogML exporter only includes **published** posts. It skips drafts and unpublished content, and can't export them. Links and images inside rich-text posts are written as absolute URLs, but the content of rich-text blocks is not exported.
+The BlogML exporter skips posts that don't have a **published** version, such as drafts that have never been published and posts that have been unpublished. A live post with saved changes that aren't published yet is still exported, and those changes, such as a new title or body, can appear in the XML.
+
+Links and images inside rich-text posts are written as absolute URLs, but the content of rich-text blocks is not exported.
+
+`post-name` holds each post's published slug. If a post doesn't have a custom slug, `post-name` is the post's name as it was last published, which is its title. Saving a new slug or title doesn't change `post-name` until you publish it. The importer uses `post-name` as the imported post's slug, so the slug carries over but the full URL can change, because the host and archive path come from the site you import into.
 
 ## Upload and request limits
 
